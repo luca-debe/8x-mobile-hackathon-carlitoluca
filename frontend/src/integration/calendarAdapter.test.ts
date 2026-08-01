@@ -8,7 +8,7 @@ import {
   parseDistanceKm,
   parseGoalTime,
 } from './calendarAdapter'
-import type { BackendCalendar, BackendEvent } from './wire'
+import type { BackendCalendar, BackendEvent } from '@shared/wire'
 import fixture from './__fixtures__/backendCalendar.json'
 
 const backend = fixture as BackendCalendar

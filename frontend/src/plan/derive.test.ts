@@ -1,7 +1,7 @@
 import type { Session } from '@/domain/contract'
 import { adaptCalendar } from '@/integration/calendarAdapter'
 import { buildDemoSeed } from '@/integration/demoScenario'
-import type { BackendCalendar } from '@/integration/wire'
+import type { BackendCalendar } from '@shared/wire'
 import fixture from '@/integration/__fixtures__/backendCalendar.json'
 import {
   currentWeekOf,

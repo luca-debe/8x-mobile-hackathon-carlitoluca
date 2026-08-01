@@ -1,7 +1,7 @@
 import { evaluateSlot } from '@/plan/constraints'
 import { adaptCalendar } from './calendarAdapter'
 import { DEMO_CONFLICTS, buildDemoSeed } from './demoScenario'
-import type { BackendCalendar } from './wire'
+import type { BackendCalendar } from '@shared/wire'
 import fixture from './__fixtures__/backendCalendar.json'
 
 const adapted = adaptCalendar(fixture as BackendCalendar)

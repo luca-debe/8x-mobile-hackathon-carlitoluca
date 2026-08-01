@@ -7,9 +7,16 @@
     "types": ["jest"],
     "paths": {
       "@/*": ["./src/*"],
-      "@mock/*": ["./mock/*"]
+      "@mock/*": ["./mock/*"],
+      "@shared/*": ["../shared/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../shared/**/*.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
   "exclude": ["node_modules"]
 }

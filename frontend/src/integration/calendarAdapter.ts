@@ -11,7 +11,7 @@ import type {
   BackendCalendar,
   BackendEvent,
   BackendRunType,
-} from './wire'
+} from '@shared/wire'
 
 /**
  * Backend wire format → app contract.

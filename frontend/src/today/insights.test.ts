@@ -1,7 +1,7 @@
 import type { Goal, Insight, Session } from '@/domain/contract'
 import { adaptCalendar } from '@/integration/calendarAdapter'
 import { buildDemoSeed } from '@/integration/demoScenario'
-import type { BackendCalendar } from '@/integration/wire'
+import type { BackendCalendar } from '@shared/wire'
 import backendFixture from '@/integration/__fixtures__/backendCalendar.json'
 import { deriveWeeks } from '@/plan/derive'
 import { liveInsights } from './insights'

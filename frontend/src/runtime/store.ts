@@ -1,7 +1,7 @@
 import type { Digest, Insight } from '@/domain/contract'
 import { adaptCalendar } from '@/integration/calendarAdapter'
 import { buildDemoSeed } from '@/integration/demoScenario'
-import type { BackendCalendar } from '@/integration/wire'
+import type { BackendCalendar } from '@shared/wire'
 import { createPlanStore } from '@/plan/store'
 import { createResolver } from '@/resolve/client'
 
