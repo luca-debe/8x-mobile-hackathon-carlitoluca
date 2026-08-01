@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Digest, ResolutionOption } from '@/domain/contract'
+import { CoachSheet } from '@/components/CoachSheet'
 import { ConflictSheet } from '@/components/ConflictSheet'
 import { DigestBubbles } from '@/components/DigestBubbles'
 import { GoalRing } from '@/components/GoalRing'
@@ -20,8 +21,17 @@ import { absoluteFill, color, layout, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import { WEEKDAY_LONG, weekOf } from '@/format/dates'
 import { formatClock, formatDateLine } from '@/format/time'
-import { digests, insights as insightFixture, resolver, usePlanStore, user } from '@/runtime/store'
+import {
+  coach,
+  digests,
+  insights as insightFixture,
+  resolver,
+  usePlanStore,
+  user,
+} from '@/runtime/store'
 import { now as clockNow } from '@/runtime/clock'
+import { useCoachTurn } from '@/coach/useCoachTurn'
+import { haptic } from '@/design/haptics'
 import { greeting } from '@/today/greeting'
 import { currentWeekOf, deriveWeeks, planProgress } from '@/plan/derive'
 import { liveInsights } from '@/today/insights'
@@ -49,6 +59,13 @@ export default function TodayScreen() {
 
   const [selected, setSelected] = useState(now)
   const [openDigest, setOpenDigest] = useState<Digest | null>(null)
+  const [coachOpen, setCoachOpen] = useState(false)
+
+  /**
+   * The coach turn lives here rather than inside the sheet so a turn in flight
+   * survives the sheet being dismissed and reopened.
+   */
+  const turn = useCoachTurn({ coach, today: now })
 
   const preferences = usePlanStore((s) => s.preferences)
 
@@ -235,6 +252,21 @@ export default function TodayScreen() {
         ) : null}
       </AnimatedScrollView>
 
+      {/* The athlete's own way in. The conflict sheet handles what the app
+          noticed; this handles what only the athlete knows. Deliberately not a
+          tab: it is an interruption of the day, not a place. */}
+      <Pressable
+        style={[styles.coachFab, { bottom: insets.bottom + 84 }]}
+        accessibilityRole="button"
+        accessibilityLabel="Tell the coach how it went"
+        onPress={() => {
+          haptic.select()
+          setCoachOpen(true)
+        }}
+      >
+        <Text style={styles.coachFabGlyph}>◉</Text>
+      </Pressable>
+
       <ConflictSheet
         conflict={activeConflict}
         currentProjectedSeconds={goal.currentProjectedTimeSeconds}
@@ -242,6 +274,15 @@ export default function TodayScreen() {
         onSkip={skip}
         onDismiss={() => setConflict(null)}
       />
+
+      {coachOpen ? (
+        <CoachSheet
+          turn={turn}
+          voiceEnabled={preferences.voiceEnabled}
+          resolveTitle={(id) => sessions.find((s) => s.id === id)?.title ?? null}
+          onClose={() => setCoachOpen(false)}
+        />
+      ) : null}
 
       {openDigest ? (
         <DigestReader digest={openDigest} onClose={() => setOpenDigest(null)} />
@@ -329,4 +370,15 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   readerCloseLabel: { ...type.headline },
+  coachFab: {
+    position: 'absolute',
+    right: space.gutter,
+    width: 56,
+    height: 56,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent.goal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  coachFabGlyph: { fontSize: 22, color: color.text.inverse },
 })

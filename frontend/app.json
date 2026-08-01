@@ -27,7 +27,15 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "plugins": ["expo-router", "expo-audio"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Cadence records what you say so the coach can hear how the session went. Recordings are transcribed and not stored."
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

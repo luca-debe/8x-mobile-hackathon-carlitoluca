@@ -142,7 +142,7 @@ Three properties make this a different product rather than another calendar:
 
 ### Architecture and the seam
 
-**One seam: a single resolver endpoint.** The frontend owns rendering, gesture, local plan state, and optimistic updates. Everything else — plan generation, the constraint solver, goal-time projection, LLM reasoning, ElevenLabs synthesis — lives behind one boundary.
+**One seam: a single resolver endpoint.** The frontend owns rendering, gesture, local plan state, and optimistic updates. Everything else — plan generation, the constraint solver, goal-time projection, LLM reasoning — lives behind one boundary.
 
 ```
 POST /resolve
@@ -152,7 +152,19 @@ POST /resolve
 
 Rationale: it is the highest seam available, it lets frontend and backend proceed fully in parallel, and it makes the entire backend swappable for a JSON fixture. `mock/conflicts.json` is a recorded response of exactly this shape, so the frontend is buildable and demoable with the backend absent.
 
-The contract is defined in `mock/contract.ts`. That file is the single source of truth for both sides. Change it deliberately and tell the other person.
+**A second seam: the coach turn.** `/resolve` handles what the app noticed. It has no way to carry what only the athlete knows — a sore knee, an unlogged trip — so that gets its own endpoint, shaped around the backend's existing Claude tool loop rather than bolted onto the resolver.
+
+```
+POST /coach
+  → { feedback, today }
+  ← { status, changes[], message }
+```
+
+`status` is `proposal`, `goal_revision_required`, or `no_change`; `changes[]` are candidate calendar edits the athlete then approves. Nothing is applied without that approval, which is the backend's own rule carried into the UI. `mock/coach.json` records responses of this shape.
+
+**Audio does not cross either seam.** Speech-to-text runs on the device, because that is where the audio is; `feedback` arrives as plain text and the backend cannot tell whether it was spoken or typed. `message` comes back as plain text and is synthesised on the device too. See § Voice below.
+
+The contract is defined in `shared/contract.ts` and `shared/coach.ts`. Those files are the single source of truth for both sides. Change them deliberately and tell the other person.
 
 ### Core domain model
 
@@ -176,7 +188,8 @@ Every `Session` carries a `constraints` object (`minHoursFromHardSession`, `requ
 - **`resolve/`** — the single API client. Wraps `/resolve`, handles the fixture fallback, owns retry and degraded state.
 - **`insights/`** — projection ring, countdown, distance and completion cards. Pure presentational, fed by plan state.
 - **`digest/`** — bubble row and the full-screen digest reader. Mock-fed for the hackathon.
-- **`voice/`** — ElevenLabs playback, transcript sync, opt-in gating. Consumes `voice` from the resolver response; never calls ElevenLabs directly.
+- **`voice/`** — ElevenLabs synthesis and transcription, playback, opt-in gating. Calls ElevenLabs from the device in `DIRECT` mode, or through our backend in `PROXY` mode; degrades to transcript-only when neither is configured. Plays `VoicePayload.audioUrl` as-is when the backend pre-rendered it.
+- **`coach/`** — the `POST /coach` client and the turn state machine that joins the microphone, the seam, and the reply. The keyboard reaches the same `submit`, so voice is never required.
 - **`design/`** — tokens, typography, motion configs, haptic map. Everything visual imports from here; no hardcoded colours in feature code.
 
 ### Stack
@@ -189,7 +202,19 @@ Every `Session` carries a `constraints` object (`minHoursFromHardSession`, `requ
 | Animation | Reanimated + Gesture Handler | UI-thread animation; the drag must not drop frames |
 | Lists | FlashList | Month view and activity history |
 | State | Zustand | Plan state is small and mostly local; Redux is overkill |
-| Native | expo-calendar, expo-haptics, expo-audio | Read-only calendar, haptic map, voice playback |
+| Native | expo-calendar, expo-haptics, expo-audio, expo-file-system | Read-only calendar, haptic map, voice playback and recording, audio cache |
+
+### Voice
+
+**Three modes, resolved from the environment** (`src/voice/config.ts`). A proxy URL puts the app in `PROXY` mode and the key stays server-side; a key alone puts it in `DIRECT` mode and the key ships in the bundle; neither gives `DISABLED`. The proxy wins whenever both are set, so the safer transport is chosen by configuration rather than by remembering to unset the key.
+
+`DIRECT` is the hackathon default because it needs nothing from the backend. It is not safe for a real key — anything `EXPO_PUBLIC_*` is readable by anyone who unzips the app. `PROXY` expects `POST /voice/tts` and `POST /voice/stt`. See `.env.example`.
+
+**`DISABLED` is a supported state, not a broken one.** Story 58 makes voice an accessibility affordance rather than a channel of its own, so every script renders as text regardless. Only the play control appears and disappears. An unconfigured, expired, or rate-limited key costs the audio and nothing else.
+
+**Nothing plays unprompted.** Story 57 is enforced structurally: `useCoachSpeech` has no autoplay path, and the spoken and written words come from the same string so they cannot drift.
+
+**Transcription is shown before it is acted on.** The athlete sees what was heard before a plan changes because of it — "felt off" misheard as "felt fine" is a plan change nobody asked for.
 
 ### Design system
 
@@ -335,7 +360,7 @@ Non-negotiable, and the reason the product feels adult.
 
 ### API contract
 
-Full types in `mock/contract.ts`. Shape:
+Full types in `shared/contract.ts` (and `shared/coach.ts` for the coach turn). Shape:
 
 ```
 POST /resolve
@@ -385,7 +410,7 @@ Animation timing, spring physics, haptic invocation, and drag gesture mechanics 
 
 **Saturation warning, taken seriously.** Four "AI fitness coach" Show HN launches shipped in the last 30 days, plus an indie iOS app whose stated origin was "frustrated switching between apps to track workouts". Generic AI coaching and fitness-data aggregation are the two most crowded squares on the board. The only thing that makes this project distinct is the **priced tradeoff** — goal-time cost attached to every option. If build time gets tight, cut insights, cut the month view, cut voice. Do not cut the projected-time delta. It is the product.
 
-**Voice is a bonus, not a dependency.** ElevenLabs makes the demo memorable but every path must work with `audioUrl: null`. Wire the transcript first and the audio second.
+**Voice is a bonus, not a dependency.** ElevenLabs makes the demo memorable but every path must work with `audioUrl: null`. Wire the transcript first and the audio second. This holds in both directions: the coach's mic is additive, and the keyboard reaches the same code path.
 
 **Runna as reference.** Visual language borrowed deliberately: sticky header with goal ring, week strip with discipline dots, horizontal insight carousels, left-accent-bar session cards, floating primary CTA. Voice deliberately rejected — see Copy rules.
 

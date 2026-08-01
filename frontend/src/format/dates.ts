@@ -34,6 +34,20 @@ export function parseIsoDate(isoDate: string): Date {
   return new Date(y!, (m ?? 1) - 1, d ?? 1)
 }
 
+/**
+ * Format a date as `YYYY-MM-DD` in LOCAL time — the inverse of `parseIsoDate`.
+ *
+ * `toISOString().slice(0, 10)` is the obvious version and is wrong for the same
+ * reason `parseIsoDate` exists: it converts to UTC first, so 00:30 in Berlin
+ * formats as the previous day. `CoachRequest.today` decides which sessions the
+ * planner is allowed to touch, so being a day out is not cosmetic.
+ */
+export function formatIsoDate(d: Date): string {
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
+}
+
 export const sameDay = (a: Date, b: Date): boolean =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&

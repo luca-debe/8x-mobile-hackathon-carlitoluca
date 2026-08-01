@@ -2,31 +2,47 @@
 
 Everything here is the boundary between the two halves of the app. Frontend renders straight from these files; backend produces this exact shape.
 
-**`contract.ts` is the single source of truth.** All JSON validates against it. Change a type there deliberately, and tell the other person.
+**`../../shared/contract.ts` is the single source of truth** (plus `../../shared/coach.ts` for the coach turn). All JSON here validates against those. Change a type there deliberately, and tell the other person.
 
 ## Files
 
 | File | Owner after hackathon | What it is |
 |---|---|---|
-| `contract.ts` | **both** | TypeScript types. The contract. |
+| `../../shared/contract.ts` | **both** | TypeScript types. The resolver contract. |
+| `../../shared/coach.ts` | **both** | TypeScript types. The coach turn. |
 | `user.json` | backend | Profile, preferences, goal, target time, skip budget |
 | `plan.json` | backend | 20-week periodized plan. Weeks 12–13 fully populated, others stubbed |
 | `calendar.json` | frontend (from `expo-calendar`) | Fixed commitments, 14-day horizon |
 | `conflicts.json` | **backend — the seam** | Recorded `POST /resolve` exchanges. Three scenarios |
+| `coach.json` | **backend — the second seam** | Recorded `POST /coach` exchanges. Keyword-matched |
 | `digests.json` | backend | Bubble row content |
 | `insights.json` | either | Derived carousel cards |
 
-## The seam
+## The seams
 
-One endpoint. Everything AI, solver, and ElevenLabs lives behind it.
+Two endpoints. Everything AI and solver lives behind them.
 
 ```
-POST /resolve
+POST /resolve      # what the app noticed
   → { planId, disruption: { type, sessionId, collidesWith[] }, context: { calendar[], preferences } }
   ← { conflictId, doNothing, options[], revisedTargetSeconds, voice }
+
+POST /coach        # what only the athlete knows
+  → { feedback, today }
+  ← { status, changes[], message }
 ```
 
-The frontend has a fixture fallback: if the resolver is unreachable it reads `conflicts.json` and the demo still runs end to end. Build against the fixture first, swap in the live endpoint when it exists.
+`/coach` mirrors the backend's `AgentOutcome` (`claude_coordinator.py`): `status` is `proposal`,
+`goal_revision_required`, or `no_change`, and `changes[]` are candidates the athlete approves.
+Nothing is applied without that approval.
+
+Both have a fixture fallback: if the backend is unreachable the frontend reads `conflicts.json` /
+`coach.json` and the demo still runs end to end. Build against the fixture first, swap in the live
+endpoint when it exists.
+
+**Audio does not cross either seam.** Speech-to-text runs on the device, so `feedback` is plain text
+and the backend cannot tell whether it was spoken or typed. `message` comes back as plain text and is
+synthesised on the device. See `../src/voice/`.
 
 ## Scenarios in `conflicts.json`
 
@@ -53,9 +69,22 @@ Build all three. Scenario 2 and 3 are where a demo normally falls apart.
 
 A dentist appointment is personal and immovable. A gym session is movable. `source: WORK | PERSONAL` exists only to drive colour and filtering.
 
+## Exchanges in `coach.json`
+
+Matched on a lowercase substring of the athlete's feedback, with a `default` fallback so no input
+produces nothing. Crude on purpose — it exists so the demo survives a dead backend, not to imitate
+the planner.
+
+1. **`knee`** — an `edit` proposal. Intensity comes out before volume does.
+2. **`munich`** — a `move` proposal. Travel, and the only slot that keeps 48h before the long run.
+3. **`slept`** — `no_change`. One bad night is noise; not every report needs a plan change.
+
 ## Copy rules apply to `voice.script`
 
 Factual. No encouragement, no exclamation marks, no "you've got this". See the Copy rules section of `../SPEC.md`. The script is backend-authored and has to clear the same bar as on-screen text.
+
+The same applies to `CoachOutcome.message` in `coach.json`, which is both spoken and displayed —
+`coach/client.test.ts` asserts every recorded message is free of exclamation marks.
 
 ## Scenario timeline
 
