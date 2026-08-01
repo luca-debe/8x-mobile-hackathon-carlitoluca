@@ -77,6 +77,7 @@ describe('voiceConfigFromEnv', () => {
     'EXPO_PUBLIC_VOICE_PROXY_URL',
     'EXPO_PUBLIC_ELEVENLABS_TTS_MODEL',
     'EXPO_PUBLIC_ELEVENLABS_STT_MODEL',
+    'EXPO_PUBLIC_VOICE_LIVE',
   ] as const
 
   const original: Record<string, string | undefined> = {}
@@ -87,6 +88,11 @@ describe('voiceConfigFromEnv', () => {
       delete process.env[key]
     }
   })
+
+  /** Turns the opt-in on for the tests that are about transport, not gating. */
+  const optIn = () => {
+    process.env.EXPO_PUBLIC_VOICE_LIVE = '1'
+  }
 
   afterEach(() => {
     for (const key of KEYS) {
@@ -99,7 +105,20 @@ describe('voiceConfigFromEnv', () => {
     expect(voiceConfigFromEnv().mode).toBe('DISABLED')
   })
 
+  it('stays DISABLED when a key is set but live voice was never opted into', () => {
+    // Expo Go has a key and no usable microphone. Reading the key there would
+    // arm a path that can only fail, so the opt-in gates it.
+    process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY = 'sk_from_env'
+    expect(voiceConfigFromEnv().mode).toBe('DISABLED')
+  })
+
+  it('stays DISABLED when a proxy is set but live voice was never opted into', () => {
+    process.env.EXPO_PUBLIC_VOICE_PROXY_URL = 'https://api.cadence.test'
+    expect(voiceConfigFromEnv().mode).toBe('DISABLED')
+  })
+
   it('reads the key from EXPO_PUBLIC_ELEVENLABS_API_KEY', () => {
+    optIn()
     process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY = 'sk_from_env'
     const config = voiceConfigFromEnv()
     expect(config.mode).toBe('DIRECT')
@@ -107,6 +126,7 @@ describe('voiceConfigFromEnv', () => {
   })
 
   it('reads the proxy from EXPO_PUBLIC_VOICE_PROXY_URL and drops the key', () => {
+    optIn()
     process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY = 'sk_from_env'
     process.env.EXPO_PUBLIC_VOICE_PROXY_URL = 'https://api.cadence.test'
     const config = voiceConfigFromEnv()
@@ -115,6 +135,7 @@ describe('voiceConfigFromEnv', () => {
   })
 
   it('reads the voice and both model overrides', () => {
+    optIn()
     process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY = 'sk_from_env'
     process.env.EXPO_PUBLIC_ELEVENLABS_VOICE_ID = 'voice_env'
     process.env.EXPO_PUBLIC_ELEVENLABS_TTS_MODEL = 'tts_env'

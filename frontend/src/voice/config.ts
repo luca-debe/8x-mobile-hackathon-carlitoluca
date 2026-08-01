@@ -96,6 +96,21 @@ export function resolveVoiceConfig(env: VoiceEnv): VoiceConfig {
 }
 
 /**
+ * Whether the live voice layer is switched on at all.
+ *
+ * Recording and the ElevenLabs calls need a dev build: Expo Go cannot give
+ * expo-audio a working microphone, so a key alone is not enough to make the
+ * live path work there — it just makes it fail later and less clearly. Live
+ * voice is therefore opt-in, and the default everywhere is the demo path,
+ * which needs nothing and cannot break in front of an audience.
+ *
+ * Set EXPO_PUBLIC_VOICE_LIVE=1 in a dev build to turn the microphone on.
+ */
+export function voiceLiveEnabled(): boolean {
+  return process.env.EXPO_PUBLIC_VOICE_LIVE === '1'
+}
+
+/**
  * Reads the environment Metro inlined at build time.
  *
  * Each `process.env.EXPO_PUBLIC_*` must be written out as a static member
@@ -106,6 +121,11 @@ export function resolveVoiceConfig(env: VoiceEnv): VoiceConfig {
  * and re-resolve.
  */
 export function voiceConfigFromEnv(): VoiceConfig {
+  // A key that is present but not opted in resolves to DISABLED, which every
+  // caller already handles: play controls stay hidden and the coach room uses
+  // its stand-in. One gate, and nothing downstream has to know about it.
+  if (!voiceLiveEnabled()) return resolveVoiceConfig({})
+
   return resolveVoiceConfig({
     apiKey: process.env.EXPO_PUBLIC_ELEVENLABS_API_KEY,
     voiceId: process.env.EXPO_PUBLIC_ELEVENLABS_VOICE_ID,
