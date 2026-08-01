@@ -1,13 +1,15 @@
-# Adaptive Training Planner — Codex Guide
+# Adaptive Training Planner — Agent Guide
 
 # General
 - Project is uv managed. Take that into account when making changes
+- The project root is `backend/`. Run every command from there.
+- The Python package is `eightx_hackathon` (`src/eightx_hackathon/`). The distribution and CLI are named `8x-hackathon`; `8x_hackathon` is not a valid Python identifier, so the module name differs deliberately.
 
 ## Purpose
 
 Build the backend decision layer for a mobile training app for event goals such as marathons and HYROX races. The app adapts an athlete's near-term training plan to what they actually did and how their day went.
 
-This repository focuses on proposing training reschedules with an OpenAI-powered agent. The frontend lives elsewhere.
+This repository focuses on proposing training reschedules with a Claude-powered agent. The frontend lives elsewhere.
 
 ## MVP scope
 
@@ -123,8 +125,8 @@ Do not emit `status: "applied"` unless a separate, explicit user-approval input 
 - Use JSON fixtures for the MVP; do not depend on a live calendar provider.
 - Make the event category explicit and validate it before acting.
 - Model training events with enough detail to reschedule and edit them, such as an ID, start/end times, title, and session content.
-- Keep provider-specific OpenAI calls behind a small adapter so planner logic is testable with fixture inputs and deterministic mocked responses.
-- Do not hard-code an OpenAI model name unless the product team selects one.
+- Keep provider-specific Anthropic calls behind a small adapter so planner logic is testable with fixture inputs and deterministic mocked responses. `ClaudeCoordinator` takes an injected client for exactly this reason.
+- Do not hard-code a Claude model name at a call site. The default lives in the `MODEL` constant in `src/eightx_hackathon/claude_coordinator.py` and is currently `claude-haiku-4-5-20251001`; it can be raised to a Sonnet or Opus id without touching planner logic.
 - Design the free-form feedback boundary so future ElevenLabs speech-to-text can supply its transcript unchanged.
 
 ## Deferred work
@@ -138,6 +140,36 @@ Do not build these in the MVP unless explicitly asked:
 - Health-tracker integrations.
 - ElevenLabs transcription integration.
 - Long-range replanning beyond the next 10 days.
+
+## Terminal prototype
+
+The current implementation is a single interactive terminal app — no HTTP layer, no database, no persistence beyond `fixtures/calendar.json`.
+
+- **Secret:** `CLAUDE_API_KEY`, read from `backend/.env` via `python-dotenv` and passed explicitly to `Anthropic(api_key=...)`. Never log or print it. `.env` is gitignored.
+- **Run it:** `uv run 8x-hackathon` from `backend/`.
+- **Flow:** the CLI asks `How did training go today?`, rejects empty feedback before any API call, sends the goal plus the events inside the 10-day window to Claude, prints Claude's rationale and a before/after diff of every proposed change, then asks `Apply proposal? [y/N]`.
+- **Approval gate:** only an exact lowercase `y` applies the proposal. Every other answer declines and leaves the calendar byte-for-byte unchanged.
+- **`goal_revision_required`** and no-change outcomes skip the approval prompt entirely and never write.
+
+### Layer boundaries
+
+| Module | Responsibility |
+| --- | --- |
+| `cli.py` | Interactive input, rendering, the `y` gate, error boundaries |
+| `claude_coordinator.py` | Messages API tool loop; tool handlers collect candidates **in memory only** |
+| `validation.py` | Deterministic safety rules and the only place a fixture is mutated (immutably) |
+| `calendar_store.py` | The only module that reads or writes `fixtures/calendar.json` |
+| `models.py` | `CalendarEvent`, `CalendarFixture`, `ProposedChange` |
+
+Claude reasons about feedback, recovery, goal feasibility, and skill selection. Python enforces structural safety and performs all file I/O. A tool handler must never call `save_calendar`.
+
+### Proposal tools exposed to Claude
+
+`propose_reschedule`, `propose_training_session_edit`, `request_goal_revision` — the three specialist skills below, as native Messages API tools. The tool loop is bounded at `MAX_TOOL_ROUNDS = 3`; blank feedback, unknown tool names, malformed tool input, and exceeding the round budget all raise `CoordinatorError` and leave the calendar untouched.
+
+### Errors that must never write
+
+Missing `CLAUDE_API_KEY`, missing or malformed fixture, Anthropic API error, unexpected tool payload, and any rejected candidate all print a clear message and leave `fixtures/calendar.json` unchanged.
 
 ## Implementation and testing expectations
 
