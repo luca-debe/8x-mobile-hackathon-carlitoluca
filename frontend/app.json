@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "cadence",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0B0E14",
+    "backgroundColor": "#0A0B0D",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": false,
@@ -16,7 +16,7 @@
     "android": {
       "package": "com.cadence.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0E14",
+        "backgroundColor": "#0A0B0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -27,7 +27,11 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
-    "plugins": ["expo-router", "expo-audio"],
+    "plugins": [
+      "expo-router",
+      "expo-audio",
+      "expo-font"
+    ],
     "experiments": {
       "typedRoutes": true
     }

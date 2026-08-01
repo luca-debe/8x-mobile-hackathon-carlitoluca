@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import Animated, {
+  FadeIn,
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -8,24 +9,29 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { Digest, ResolutionOption } from '@/domain/contract'
+import { Backdrop } from '@/components/Backdrop'
 import { ConflictSheet } from '@/components/ConflictSheet'
 import { DigestBubbles } from '@/components/DigestBubbles'
-import { GoalRing } from '@/components/GoalRing'
+import { Icon } from '@/components/Icon'
 import { InsightCarousel } from '@/components/InsightCarousel'
 import { NextUpCard } from '@/components/NextUpCard'
+import { PlanRail } from '@/components/PlanRail'
+import { Reveal } from '@/components/Reveal'
 import { Toast } from '@/components/Toast'
+import { UpcomingList } from '@/components/UpcomingList'
 import { WeekOverview } from '@/components/WeekOverview'
 import { WeekStrip } from '@/components/WeekStrip'
-import { absoluteFill, color, layout, radius, space } from '@/design/tokens'
+import { absoluteFill, alpha, color, layout, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import { WEEKDAY_LONG, weekOf } from '@/format/dates'
 import { formatClock, formatDateLine } from '@/format/time'
 import { digests, insights as insightFixture, resolver, usePlanStore, user } from '@/runtime/store'
 import { now as clockNow } from '@/runtime/clock'
 import { greeting } from '@/today/greeting'
-import { currentWeekOf, deriveWeeks, planProgress } from '@/plan/derive'
+import { currentWeekOf, daysToRace, deriveWeeks, planProgress } from '@/plan/derive'
 import { liveInsights } from '@/today/insights'
 import { selectNextUp } from '@/today/nextUp'
+import { upcomingItems } from '@/today/upcoming'
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView)
 
@@ -53,18 +59,27 @@ export default function TodayScreen() {
   const preferences = usePlanStore((s) => s.preferences)
 
   // Plan structure is derived from live sessions, so completing or moving one
-  // moves the week bar and the header ring instead of leaving them frozen.
+  // moves the week bar and the header rail instead of leaving them frozen.
   const weeks = useMemo(
     () => deriveWeeks(sessions, goal.raceDate),
     [sessions, goal.raceDate],
   )
   const currentWeek = useMemo(() => currentWeekOf(weeks, now), [weeks, now])
   const planProgressValue = useMemo(() => planProgress(weeks, now), [weeks, now])
+  const countdownDays = useMemo(() => daysToRace(goal.raceDate, now), [goal.raceDate, now])
 
   const days = useMemo(() => weekOf(now), [now])
   const nextUp = useMemo(
     () => selectNextUp({ now, sessions, commitments }),
     [now, sessions, commitments],
+  )
+
+  /** Everything after the hero. Optional reading, so it never repeats the hero. */
+  const heroItemId =
+    nextUp.kind === 'ITEM' ? nextUp.next.item.id : (nextUp.next?.item.id ?? null)
+  const upcoming = useMemo(
+    () => upcomingItems({ now, sessions, commitments, excludeId: heroItemId }),
+    [now, sessions, commitments, heroItemId],
   )
 
   // The projected-finish card must never render a stale number.
@@ -112,18 +127,20 @@ export default function TodayScreen() {
     scrollY.value = e.contentOffset.y
   })
 
+  // Story 29. The strip gives its height back to the content, and the header
+  // takes over the orientation job the greeting was doing above the fold.
   const stripStyle = useAnimatedStyle(() => ({
-    height: interpolate(
-      scrollY.value,
-      [0, 60],
-      [layout.headerExpanded, 0],
-      'clamp',
-    ),
-    opacity: interpolate(scrollY.value, [0, 40], [1, 0], 'clamp'),
+    height: interpolate(scrollY.value, [0, 64], [layout.headerExpanded, 0], 'clamp'),
+    opacity: interpolate(scrollY.value, [0, 44], [1, 0], 'clamp'),
   }))
 
-  const headerBorderStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [40, 70], [0, 1], 'clamp'),
+  const headerFillStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [24, 72], [0, 1], 'clamp'),
+  }))
+
+  const headerTitleStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(scrollY.value, [70, 118], [0, 1], 'clamp'),
+    transform: [{ translateY: interpolate(scrollY.value, [70, 118], [6, 0], 'clamp') }],
   }))
 
   const openConflict = useCallback(async () => {
@@ -150,33 +167,43 @@ export default function TodayScreen() {
     if (activeConflict) skipSession(activeConflict.sessionId)
   }, [activeConflict, skipSession])
 
-
+  const unreadDigests = digests.some((d) => !d.read)
 
   return (
     <View style={styles.root}>
-      {/* Sticky header — collapses on scroll, story 29 */}
-      <View style={[styles.header, { paddingTop: insets.top + space.sm }]}>
+      <Backdrop />
+
+      {/* Sticky header — collapses on scroll, story 29. Transparent at rest so
+          the ambient wash reads through it, opaque once content is passing
+          underneath. */}
+      <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
+        <Animated.View style={[styles.headerFill, headerFillStyle]} pointerEvents="none" />
+
         <View style={styles.headerRow}>
-          <Pressable style={styles.iconButton} accessibilityLabel="Profile">
-            <Text style={styles.icon}>◔</Text>
+          <Pressable style={styles.avatar} accessibilityRole="button" accessibilityLabel="Profile">
+            <Text style={styles.avatarLetter}>{user.firstName.charAt(0)}</Text>
           </Pressable>
-          <Pressable style={styles.iconButton} accessibilityLabel="Notifications">
-            <Text style={styles.icon}>◍</Text>
-          </Pressable>
+
+          <Animated.View style={[styles.headerTitle, headerTitleStyle]} pointerEvents="none">
+            <Text style={styles.headerRace} numberOfLines={1}>
+              {goal.raceName.toUpperCase()}
+            </Text>
+            <Text style={styles.headerWeek}>
+              WEEK {currentWeek?.weekNumber ?? 1} OF {weeks.length}
+            </Text>
+          </Animated.View>
 
           <Pressable
-            style={styles.headerCentre}
+            style={styles.iconButton}
             accessibilityRole="button"
-            accessibilityLabel={`Week ${currentWeek?.weekNumber ?? 1} of ${weeks.length}`}
+            accessibilityLabel={unreadDigests ? 'Notifications, unread' : 'Notifications'}
           >
-            <GoalRing progress={planProgressValue} size={26} />
-            <Text style={styles.headerTitle}>
-              Week {currentWeek?.weekNumber ?? 1}/{weeks.length}
-            </Text>
+            <Icon name="bell" size={20} tint={color.text.secondary} />
+            {unreadDigests ? <View style={styles.unreadDot} /> : null}
           </Pressable>
-
-          <View style={styles.iconButton} />
         </View>
+
+        <PlanRail progress={planProgressValue} />
 
         <Animated.View style={[styles.strip, stripStyle]}>
           <WeekStrip
@@ -188,28 +215,38 @@ export default function TodayScreen() {
           />
         </Animated.View>
 
-        <Animated.View style={[styles.headerBorder, headerBorderStyle]} />
+        <Animated.View style={[styles.headerBorder, headerFillStyle]} />
       </View>
 
       <AnimatedScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: insets.bottom + 120 },
-        ]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 48 }]}
       >
-        <DigestBubbles digests={digests} onOpen={setOpenDigest} />
+        <Reveal index={0}>
+          <DigestBubbles digests={digests} onOpen={setOpenDigest} />
+        </Reveal>
 
-        <View style={styles.greetingBlock}>
+        <Reveal index={1} style={styles.greetingBlock}>
           <Text style={styles.dateLine}>{formatDateLine(now)}</Text>
           {/* A greeting and nothing more. SPEC.md § Copy rules. */}
           <Text style={styles.greeting}>{greeting(user.firstName, now)}</Text>
-        </View>
+          <View style={styles.metaRow}>
+            <Text style={styles.meta}>
+              WEEK {currentWeek?.weekNumber ?? 1}/{weeks.length}
+            </Text>
+            <Text style={styles.metaSep}>·</Text>
+            <Text style={styles.meta} numberOfLines={1}>
+              {goal.raceName.toUpperCase()}
+            </Text>
+            <Text style={styles.metaSep}>·</Text>
+            <Text style={styles.metaAccent}>{countdownDays} DAYS OUT</Text>
+          </View>
+        </Reveal>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>NEXT UP</Text>
+        <Reveal index={2} style={styles.section}>
+          <SectionLabel label="NEXT UP" />
           <NextUpCard
             state={nextUp}
             now={now}
@@ -219,19 +256,25 @@ export default function TodayScreen() {
             onPress={() => {}}
             onResolve={openConflict}
           />
-        </View>
+        </Reveal>
 
-        <View style={styles.sectionWide}>
-          <Text style={[styles.sectionLabel, styles.sectionLabelInset]}>
-            MY INSIGHTS
-          </Text>
+        <Reveal index={3} style={styles.sectionWide}>
+          <SectionLabel label="INSIGHTS" inset />
           <InsightCarousel insights={insights} />
-        </View>
+        </Reveal>
+
+        {upcoming.length > 0 ? (
+          <Reveal index={4} style={styles.section}>
+            <SectionLabel label="COMING UP" />
+            <UpcomingList entries={upcoming} now={now} onPress={() => {}} />
+          </Reveal>
+        ) : null}
 
         {currentWeek ? (
-          <View style={styles.section}>
+          <Reveal index={5} style={styles.section}>
+            <SectionLabel label="THIS WEEK" />
             <WeekOverview week={currentWeek} />
-          </View>
+          </Reveal>
         ) : null}
       </AnimatedScrollView>
 
@@ -257,76 +300,149 @@ export default function TodayScreen() {
   )
 }
 
+function SectionLabel({ label, inset }: { label: string; inset?: boolean }) {
+  return (
+    <View style={[styles.sectionHead, inset && styles.sectionHeadInset]}>
+      <Text style={styles.sectionLabel}>{label}</Text>
+      <View style={styles.sectionRule} />
+    </View>
+  )
+}
+
 function DigestReader({ digest, onClose }: { digest: Digest; onClose: () => void }) {
   const insets = useSafeAreaInsets()
   return (
-    <View style={[styles.reader, { paddingTop: insets.top + space.xxl }]}>
-      <Text style={styles.sectionLabel}>{digest.label.toUpperCase()}</Text>
-      <Text style={styles.readerHeadline}>{digest.headline}</Text>
-      <Text style={styles.readerBody}>{digest.body}</Text>
-      <Pressable onPress={onClose} accessibilityRole="button" style={styles.readerClose}>
-        <Text style={styles.readerCloseLabel}>Close</Text>
-      </Pressable>
-    </View>
+    <Animated.View entering={FadeIn.duration(180)} style={styles.reader}>
+      <Backdrop />
+      <View style={[styles.readerBody, { paddingTop: insets.top + space.md }]}>
+        <View style={styles.readerHead}>
+          <Text style={styles.sectionLabel}>{digest.label.toUpperCase()}</Text>
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+            style={styles.iconButton}
+          >
+            <Icon name="close" size={20} tint={color.text.secondary} />
+          </Pressable>
+        </View>
+        <View style={styles.readerRule} />
+        <Text style={styles.readerHeadline}>{digest.headline}</Text>
+        <Text style={styles.readerText}>{digest.body}</Text>
+        <Text style={styles.readerStamp}>
+          FILED {formatClock(new Date(digest.createdAt))} ·{' '}
+          {formatDateLine(new Date(digest.createdAt))}
+        </Text>
+      </View>
+    </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg.base },
-  header: {
+
+  header: { zIndex: 10 },
+  headerFill: {
+    ...absoluteFill,
     backgroundColor: color.bg.base,
-    zIndex: 10,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: space.gutter,
-    gap: space.md,
+    paddingHorizontal: space.gutter - 4,
     height: layout.headerCollapsed,
   },
-  headerCentre: {
-    flex: 1,
-    flexDirection: 'row',
+  avatar: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.pill,
+    marginHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: space.sm,
+    backgroundColor: color.bg.surface,
+    borderWidth: 1,
+    borderColor: alpha(color.accent.goal, 0.4),
   },
-  headerTitle: { ...type.title2 },
+  avatarLetter: {
+    ...type.serifCard,
+    fontSize: 19,
+    lineHeight: 24,
+    color: color.accent.goal,
+  },
+  headerTitle: { flex: 1, alignItems: 'center', gap: 1 },
+  headerRace: { ...type.caption, color: color.text.secondary, fontSize: 10 },
+  headerWeek: { ...type.micro, color: color.text.tertiary, fontSize: 9 },
   iconButton: {
     width: layout.minTapTarget,
     height: layout.minTapTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icon: { fontSize: 20, color: color.text.secondary },
+  unreadDot: {
+    position: 'absolute',
+    top: 11,
+    right: 12,
+    width: 7,
+    height: 7,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent.goal,
+    borderWidth: 1.5,
+    borderColor: color.bg.base,
+  },
   strip: { overflow: 'hidden', justifyContent: 'center' },
   headerBorder: {
-    height: StyleSheet.hairlineWidth,
+    height: 1,
     backgroundColor: color.border.hairline,
   },
-  scroll: { gap: space.section, paddingTop: space.md },
-  greetingBlock: { paddingHorizontal: space.gutter, gap: space.xs },
+
+  scroll: { gap: 28, paddingTop: space.sm },
+
+  greetingBlock: { paddingHorizontal: space.gutter, gap: space.sm },
   dateLine: { ...type.caption },
-  greeting: { ...type.title1 },
+  greeting: { ...type.serifHero },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginTop: 2,
+  },
+  meta: { ...type.micro, color: color.text.tertiary },
+  metaSep: { ...type.micro, color: alpha(color.text.primary, 0.18) },
+  metaAccent: { ...type.micro, color: color.accent.goal },
+
   section: { paddingHorizontal: space.gutter, gap: space.md },
   sectionWide: { gap: space.md },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
+  sectionHeadInset: { paddingHorizontal: space.gutter },
   sectionLabel: { ...type.caption },
-  sectionLabelInset: { paddingHorizontal: space.gutter },
-  reader: {
-    ...absoluteFill,
-    backgroundColor: color.bg.base,
+  /** A hairline running to the edge, so the label reads as a rule, not a title. */
+  sectionRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: color.border.faint,
+  },
+
+  reader: { ...absoluteFill, zIndex: 50 },
+  readerBody: {
+    flex: 1,
     paddingHorizontal: space.gutter,
     gap: space.lg,
   },
-  readerHeadline: { ...type.title1 },
-  readerBody: { ...type.body, color: color.text.secondary },
-  readerClose: {
-    alignSelf: 'flex-start',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.border.strong,
-    paddingHorizontal: space.xl,
-    paddingVertical: space.md,
+  readerHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  readerCloseLabel: { ...type.headline },
+  readerRule: { height: 1, backgroundColor: color.border.faint },
+  readerHeadline: { ...type.serifTitle },
+  readerText: {
+    ...type.body,
+    color: color.text.secondary,
+    lineHeight: 25,
+  },
+  readerStamp: { ...type.micro, color: color.text.tertiary, marginTop: space.sm },
 })
