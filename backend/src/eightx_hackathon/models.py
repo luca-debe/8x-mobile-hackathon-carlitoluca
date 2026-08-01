@@ -15,6 +15,21 @@ IMMUTABLE_CALENDARS = ("work", "personal")
 COMMON_FIELDS = ("id", "title", "startTime", "endTime", "description", "calendar")
 TRAINING_FIELDS = ("runType", "distance", "pace")
 
+#: The only camelCase keys a proposal may put into ``ProposedChange.after``.
+EDITABLE_FIELDS = ("startTime", "endTime", "title", "description", "runType", "distance", "pace")
+ALLOWED_ACTIONS = ("move", "edit")
+
+#: Maps an editable camelCase key to its ``CalendarEvent`` attribute.
+FIELD_TO_ATTRIBUTE = {
+    "startTime": "start_time",
+    "endTime": "end_time",
+    "title": "title",
+    "description": "description",
+    "runType": "run_type",
+    "distance": "distance",
+    "pace": "pace",
+}
+
 
 @dataclass(frozen=True)
 class CalendarEvent:
@@ -91,6 +106,16 @@ class CalendarEvent:
     def with_fields(self, **updates: Any) -> CalendarEvent:
         """Return a copy with the given snake_case fields replaced."""
         return replace(self, **updates)
+
+
+@dataclass(frozen=True)
+class ProposedChange:
+    """One candidate change Claude proposed. Never applied without validation."""
+
+    training_event_id: str
+    action: str
+    after: dict[str, str]
+    reason: str
 
 
 @dataclass
