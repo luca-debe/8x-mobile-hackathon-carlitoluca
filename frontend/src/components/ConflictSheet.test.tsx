@@ -136,7 +136,9 @@ describe('ConflictSheet — hero conflict', () => {
     ).toBeTruthy()
   })
 
-  it('hides the play control when synthesis produced no audio', async () => {
+  // No ElevenLabs key is set under jest, so the voice layer resolves to
+  // DISABLED — which is exactly the unconfigured case this asserts on.
+  it('hides the play control when there is no audio and nothing can synthesise it', async () => {
     const { view } = await renderSheet(hero())
     expect(view.queryByText('▶ Play')).toBeNull()
   })

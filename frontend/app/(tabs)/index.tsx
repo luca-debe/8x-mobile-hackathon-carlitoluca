@@ -8,8 +8,10 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useRouter } from 'expo-router'
 import type { Digest, ResolutionOption } from '@/domain/contract'
 import { Backdrop } from '@/components/Backdrop'
+import { CoachLauncher } from '@/components/CoachLauncher'
 import { ConflictSheet } from '@/components/ConflictSheet'
 import { DigestBubbles } from '@/components/DigestBubbles'
 import { Icon } from '@/components/Icon'
@@ -25,8 +27,15 @@ import { absoluteFill, alpha, color, layout, radius, space } from '@/design/toke
 import { type } from '@/design/typography'
 import { WEEKDAY_LONG, weekOf } from '@/format/dates'
 import { formatClock, formatDateLine } from '@/format/time'
-import { digests, insights as insightFixture, resolver, usePlanStore, user } from '@/runtime/store'
+import {
+  digests,
+  insights as insightFixture,
+  resolver,
+  usePlanStore,
+  user,
+} from '@/runtime/store'
 import { now as clockNow } from '@/runtime/clock'
+import { haptic } from '@/design/haptics'
 import { greeting } from '@/today/greeting'
 import { currentWeekOf, daysToRace, deriveWeeks, planProgress } from '@/plan/derive'
 import { liveInsights } from '@/today/insights'
@@ -39,6 +48,7 @@ const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView)
 const PLAN_ID = 'plan_berlin_marathon'
 
 export default function TodayScreen() {
+  const router = useRouter()
   const insets = useSafeAreaInsets()
   const now = useMemo(() => clockNow(), [])
 
@@ -279,6 +289,8 @@ export default function TodayScreen() {
           </Reveal>
         ) : null}
       </AnimatedScrollView>
+
+      <CoachLauncher onPress={() => router.push('/coach')} bottom={insets.bottom + 24} />
 
       <ConflictSheet
         conflict={activeConflict}

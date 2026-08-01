@@ -9,6 +9,7 @@ import { absoluteFill, alpha, color, radius, scrim, space } from '@/design/token
 import { type } from '@/design/typography'
 import { formatDelta, formatDuration, formatGoalTime } from '@/format/time'
 import { RollingTime } from './RollingTime'
+import { VoiceBrief } from './VoiceBrief'
 
 interface Props {
   conflict: ResolveResponse | null
@@ -92,19 +93,15 @@ export function ConflictSheet({
             <DoNothingRow conflict={conflict} onSkip={onSkip} />
           </Animated.View>
 
-          {conflict.voice.script ? (
-            <View style={styles.voiceBlock}>
-              <Text style={styles.eyebrow}>BRIEF</Text>
-              <Text style={styles.voiceScript}>{conflict.voice.script}</Text>
-              {/* Play control appears only when synthesis actually produced audio.
-                  Every path works with audioUrl null. SPEC.md § Further Notes. */}
-              {conflict.voice.audioUrl ? (
-                <Pressable style={styles.playButton} accessibilityRole="button">
-                  <Text style={styles.playLabel}>▶ Play</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
+          {/* The script always renders; the play control appears only when the
+              audio can actually be produced — either the backend pre-rendered it,
+              or ElevenLabs is configured on the device and can synthesise it on
+              demand. Every path works with audioUrl null. SPEC.md § Further Notes. */}
+          <VoiceBrief
+            script={conflict.voice.script}
+            audioUrl={conflict.voice.audioUrl}
+            cacheKey={conflict.conflictId}
+          />
         </ScrollView>
       </View>
     </Modal>
@@ -356,27 +353,5 @@ const styles = StyleSheet.create({
   deadEndRevised: {
     ...type.callout,
     color: color.text.secondary,
-  },
-  voiceBlock: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.border.hairline,
-    paddingTop: space.md,
-    gap: space.sm,
-  },
-  voiceScript: {
-    ...type.subhead,
-    color: color.text.secondary,
-  },
-  playButton: {
-    alignSelf: 'flex-start',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: color.border.strong,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-  },
-  playLabel: {
-    ...type.subhead,
-    color: color.text.primary,
   },
 })

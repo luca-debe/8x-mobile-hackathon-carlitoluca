@@ -29,8 +29,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-audio",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Cadence records what you say so the coach can hear how the session went. Recordings are transcribed and not stored."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,0 +1,1 @@
+Yooooooooo, building the AI coach, that adapts to your personal life

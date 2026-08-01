@@ -24,7 +24,15 @@ export default function RootLayout() {
               headerShown: false,
               contentStyle: { backgroundColor: color.bg.base },
             }}
-          />
+          >
+            <Stack.Screen name="(tabs)" />
+            {/* The coach covers the day rather than sliding in beside it —
+                talking to something in front of a dashboard is awkward. */}
+            <Stack.Screen
+              name="coach"
+              options={{ presentation: 'fullScreenModal', animation: 'fade' }}
+            />
+          </Stack>
         ) : (
           <View style={{ flex: 1, backgroundColor: color.bg.base }} />
         )}
