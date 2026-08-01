@@ -1,0 +1,150 @@
+{
+  "generatedAt": "2026-08-01T13:14:00+02:00",
+  "horizonDays": 14,
+  "commitments": [
+    {
+      "id": "evt_sat_brunch",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Brunch — Mira & Jonas",
+      "start": "2026-08-01T11:00:00+02:00",
+      "end": "2026-08-01T13:00:00+02:00",
+      "source": "PERSONAL",
+      "location": "Café Kotti, Berlin",
+      "isAllDay": false,
+      "attendeeCount": 3
+    },
+    {
+      "id": "evt_mon_standup",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Weekly Standup",
+      "start": "2026-08-03T09:30:00+02:00",
+      "end": "2026-08-03T10:00:00+02:00",
+      "source": "WORK",
+      "location": "Teams",
+      "isAllDay": false,
+      "attendeeCount": 14
+    },
+    {
+      "id": "evt_mon_pipeline",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Pipeline Review",
+      "start": "2026-08-03T14:00:00+02:00",
+      "end": "2026-08-03T15:00:00+02:00",
+      "source": "WORK",
+      "location": "Teams",
+      "isAllDay": false,
+      "attendeeCount": 6
+    },
+    {
+      "id": "evt_tue_1on1",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "1:1 — Kian",
+      "start": "2026-08-04T10:00:00+02:00",
+      "end": "2026-08-04T10:30:00+02:00",
+      "source": "WORK",
+      "location": "Teams",
+      "isAllDay": false,
+      "attendeeCount": 2
+    },
+    {
+      "id": "evt_tue_kickoff",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Kickoff — Acme Procurement",
+      "start": "2026-08-04T19:00:00+02:00",
+      "end": "2026-08-04T20:30:00+02:00",
+      "source": "WORK",
+      "location": "Teams",
+      "isAllDay": false,
+      "attendeeCount": 9
+    },
+    {
+      "id": "evt_wed_workshop",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Product Workshop",
+      "start": "2026-08-05T13:00:00+02:00",
+      "end": "2026-08-05T17:00:00+02:00",
+      "source": "WORK",
+      "location": "Office — Room Neukölln",
+      "isAllDay": false,
+      "attendeeCount": 8
+    },
+    {
+      "id": "evt_thu_board",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Board Prep",
+      "start": "2026-08-06T09:00:00+02:00",
+      "end": "2026-08-06T11:00:00+02:00",
+      "source": "WORK",
+      "location": "Office",
+      "isAllDay": false,
+      "attendeeCount": 5
+    },
+    {
+      "id": "evt_fri_dentist",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Dentist",
+      "start": "2026-08-07T08:30:00+02:00",
+      "end": "2026-08-07T09:15:00+02:00",
+      "source": "PERSONAL",
+      "location": "Dr. Weiss, Prenzlauer Berg",
+      "isAllDay": false,
+      "attendeeCount": null
+    },
+    {
+      "id": "evt_sat_flight_muc",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Flight BER → MUC",
+      "start": "2026-08-08T17:20:00+02:00",
+      "end": "2026-08-08T18:35:00+02:00",
+      "source": "PERSONAL",
+      "location": "BER Terminal 1",
+      "isAllDay": false,
+      "attendeeCount": null
+    },
+    {
+      "id": "evt_sun_wedding",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "Anna & Tom — Wedding",
+      "start": "2026-08-09T00:00:00+02:00",
+      "end": "2026-08-09T23:59:00+02:00",
+      "source": "PERSONAL",
+      "location": "Starnberg",
+      "isAllDay": true,
+      "attendeeCount": null
+    },
+    {
+      "id": "evt_mon_qbr",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "QBR — Enterprise Segment",
+      "start": "2026-08-10T10:00:00+02:00",
+      "end": "2026-08-10T12:00:00+02:00",
+      "source": "WORK",
+      "location": "Office",
+      "isAllDay": false,
+      "attendeeCount": 11
+    },
+    {
+      "id": "evt_tue_offsite",
+      "kind": "COMMITMENT",
+      "mobility": "FIXED",
+      "title": "GTM Offsite",
+      "start": "2026-08-11T00:00:00+02:00",
+      "end": "2026-08-12T23:59:00+02:00",
+      "source": "WORK",
+      "location": "Potsdam",
+      "isAllDay": true,
+      "attendeeCount": 22
+    }
+  ]
+}

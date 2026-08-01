@@ -1,15 +1,50 @@
-# Python-generated files
+# ---------------------------------------------------------------------------
+# Secrets — whole repo. THIS REPOSITORY IS PUBLIC.
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------------------------------------------------------------------------
+# Backend (Python / uv)
+# ---------------------------------------------------------------------------
 __pycache__/
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
-
-# Virtual environments
 .venv
 
-# Secrets / local config
-.env
-.env.*
-!.env.example
+# ---------------------------------------------------------------------------
+# Frontend (Node / Expo)
+# ---------------------------------------------------------------------------
+node_modules/
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+frontend/expo-env.d.ts
+.metro-health-check*
+*.tsbuildinfo
+
+# Generated native projects
+frontend/ios/
+frontend/android/
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# ---------------------------------------------------------------------------
+# macOS
+# ---------------------------------------------------------------------------
+.DS_Store

@@ -1,0 +1,177 @@
+{
+  "_comment": "Recorded POST /resolve exchanges. This file IS the contract fixture — the frontend renders straight from `response`, the backend must produce this shape. Types in ./contract.ts.",
+  "_scenario_context": "Berlin Marathon, target 3:15:00 (11700s), current projection 3:15:30 (11730s). Session ids are real ids from backend/fixtures/calendar.json; the colliding commitments are injected by src/integration/demoScenario.ts. Costs are calibrated against TOTAL_STAKE_SECONDS = 5400 in src/plan/projection.ts, so the live drag preview and these recorded numbers agree.",
+  "exchanges": [
+    {
+      "_scenario": "HERO DEMO — Tuesday's tempo run collides with a work kickoff. Three priced options, one recommended.",
+      "request": {
+        "planId": "plan_berlin_marathon",
+        "disruption": {
+          "type": "OVERLAP",
+          "sessionId": "training-2026-08-04-tempo",
+          "collidesWith": ["work-2026-08-04-acme-kickoff"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — adapted from backend/fixtures/calendar.json>",
+          "preferences": "<Preferences — see src/integration/demoScenario.ts>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_tempo_acme_kickoff",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "training-2026-08-04-tempo",
+        "reason": "OVERLAP",
+        "doNothing": {
+          "projectedTimeSeconds": 11955,
+          "deltaSeconds": 225,
+          "confidenceDelta": -0.06,
+          "skipBudgetRemaining": 2
+        },
+        "options": [
+          {
+            "id": "opt_wed_early",
+            "rank": 1,
+            "label": "Wed 06:00",
+            "proposedStart": "2026-08-05T06:00:00+02:00",
+            "durationMinutes": 55,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 11742,
+            "deltaSeconds": 12,
+            "tradeoff": "Finishes before your 07:15 standup. Mobility work moves to the evening.",
+            "sideEffects": [
+              {
+                "sessionId": "training-2026-08-05-mobility",
+                "effect": "MOVED",
+                "description": "Mobility and stability 07:30 → 19:00"
+              }
+            ],
+            "recommended": true
+          },
+          {
+            "id": "opt_thu_early",
+            "rank": 2,
+            "label": "Thu 06:00",
+            "proposedStart": "2026-08-06T06:00:00+02:00",
+            "durationMinutes": 55,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 11768,
+            "deltaSeconds": 38,
+            "tradeoff": "Displaces Thursday's easy run and tightens recovery before the weekend long run.",
+            "sideEffects": [
+              {
+                "sessionId": "training-2026-08-06-easy",
+                "effect": "DROPPED",
+                "description": "Thursday easy run dropped"
+              }
+            ],
+            "recommended": false
+          },
+          {
+            "id": "opt_tue_evening",
+            "rank": 3,
+            "label": "Tue 19:45",
+            "proposedStart": "2026-08-04T19:45:00+02:00",
+            "durationMinutes": 42,
+            "fidelity": 0.8,
+            "projectedTimeSeconds": 11802,
+            "deltaSeconds": 72,
+            "tradeoff": "Straight after a ten-hour workday. Shorter threshold block, lower quality.",
+            "sideEffects": [],
+            "recommended": false
+          }
+        ],
+        "revisedTargetSeconds": null,
+        "voice": {
+          "script": "Tuesday's tempo run collides with the Acme kickoff at half six. Dropping it moves your projection from three fifteen thirty to three nineteen fifteen. The best slot is Wednesday at six, which costs twelve seconds and pushes your mobility work to the evening. Two other options are on screen.",
+          "audioUrl": null,
+          "durationMs": 20400,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    },
+    {
+      "_scenario": "DEAD END — the weekend long run has no valid slot. Tests the honest no-option path and the revised-target offer.",
+      "request": {
+        "planId": "plan_berlin_marathon",
+        "disruption": {
+          "type": "TRAVEL",
+          "sessionId": "training-2026-08-08-long-run",
+          "collidesWith": ["personal-2026-08-08-wedding"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — adapted from backend/fixtures/calendar.json>",
+          "preferences": "<Preferences — see src/integration/demoScenario.ts>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_long_run_wedding",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "training-2026-08-08-long-run",
+        "reason": "NO_WINDOW",
+        "doNothing": {
+          "projectedTimeSeconds": 11990,
+          "deltaSeconds": 260,
+          "confidenceDelta": -0.09,
+          "skipBudgetRemaining": 1
+        },
+        "options": [],
+        "revisedTargetSeconds": 11820,
+        "voice": {
+          "script": "Saturday's twenty-four kilometre long run has no valid slot. The wedding covers the whole day and Sunday is already a long run. Moving it to Friday breaks the recovery gap after Thursday. No option holds three fifteen. Based on the remaining seven weeks, three seventeen is still reachable.",
+          "audioUrl": null,
+          "durationMs": 23100,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    },
+    {
+      "_scenario": "FREE MOVE — a conflict with a genuinely costless resolution. Tests that the UI does not manufacture drama when deltaSeconds is 0.",
+      "request": {
+        "planId": "plan_berlin_marathon",
+        "disruption": {
+          "type": "OVERLAP",
+          "sessionId": "training-2026-08-05-mobility",
+          "collidesWith": ["work-2026-08-05-standup"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — adapted from backend/fixtures/calendar.json>",
+          "preferences": "<Preferences — see src/integration/demoScenario.ts>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_mobility_standup",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "training-2026-08-05-mobility",
+        "reason": "OVERLAP",
+        "doNothing": {
+          "projectedTimeSeconds": 11798,
+          "deltaSeconds": 68,
+          "confidenceDelta": -0.02,
+          "skipBudgetRemaining": 2
+        },
+        "options": [
+          {
+            "id": "opt_wed_evening",
+            "rank": 1,
+            "label": "Wed 19:00",
+            "proposedStart": "2026-08-05T19:00:00+02:00",
+            "durationMinutes": 30,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 11730,
+            "deltaSeconds": 0,
+            "tradeoff": "",
+            "sideEffects": [],
+            "recommended": true
+          }
+        ],
+        "revisedTargetSeconds": null,
+        "voice": {
+          "script": "Wednesday's mobility work overlaps the engineering standup. Seven in the evening is free and costs nothing. Confirm to move it.",
+          "audioUrl": null,
+          "durationMs": 9200,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    }
+  ]
+}

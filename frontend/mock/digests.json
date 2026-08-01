@@ -1,0 +1,54 @@
+{
+  "_comment": "Bubble row on the Today screen. Mock-fed for the hackathon; later produced by the backend. Unread bubbles render an animated gradient ring. Copy follows SPEC.md § Copy rules — factual, no encouragement.",
+  "digests": [
+    {
+      "id": "dig_2026_08_01_daily",
+      "type": "DAILY_BRIEF",
+      "label": "Today",
+      "read": false,
+      "accentGradient": ["#2DD4BF", "#5B8DEF"],
+      "headline": "Rest day. Three conflicts next week.",
+      "body": "Nothing scheduled today. Tomorrow is a 20km long run at 07:00. Next week three sessions collide with new commitments — Tuesday's tempo, Wednesday's mobility work, and Saturday's 24km long run.",
+      "createdAt": "2026-08-01T06:00:00+02:00",
+      "voice": {
+        "script": "Rest day. Tomorrow is a twenty kilometre long run at seven. Three sessions collide with new commitments next week: Tuesday's tempo, Wednesday's mobility work, and Saturday's long run.",
+        "audioUrl": null,
+        "durationMs": 14800,
+        "voiceId": "eleven_labs_placeholder"
+      }
+    },
+    {
+      "id": "dig_2026_08_01_conflict",
+      "type": "CONFLICT_ALERT",
+      "label": "Conflict",
+      "read": false,
+      "accentGradient": ["#F87171", "#F5A524"],
+      "headline": "Tue tempo → 3:19:15 if dropped",
+      "body": "The Acme kickoff runs 06:30–09:00, over your 12km tempo. Best alternative is Wednesday 06:00 at a cost of 12 seconds. Two skips remain after this one.",
+      "createdAt": "2026-08-01T09:12:00+02:00",
+      "voice": null
+    },
+    {
+      "id": "dig_2026_08_01_block",
+      "type": "WEEKLY_REVIEW",
+      "label": "Block",
+      "read": true,
+      "accentGradient": ["#A78BFA", "#5B8DEF"],
+      "headline": "Eight weeks to Berlin.",
+      "body": "29 sessions remain across build, peak and taper. Peak mileage is a 32km long run in the first week of September. The last hard session is 13 days before race day.",
+      "createdAt": "2026-08-01T06:00:00+02:00",
+      "voice": null
+    },
+    {
+      "id": "dig_2026_08_01_countdown",
+      "type": "RACE_COUNTDOWN",
+      "label": "57 days",
+      "read": true,
+      "accentGradient": ["#4ADE80", "#2DD4BF"],
+      "headline": "57 days to the Berlin Marathon",
+      "body": "Target 3:15:00, which is 4:37 per kilometre for the full distance. Current projection 3:15:30.",
+      "createdAt": "2026-08-01T06:00:00+02:00",
+      "voice": null
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "_comment": "Horizontal carousel on the Today screen. Derived values — either side may compute these. Rendered in array order.",
+  "insights": [
+    {
+      "id": "ins_projected",
+      "kind": "PROJECTED_TIME",
+      "title": "Projected finish",
+      "value": "1:29:12",
+      "caption": "Target 1:29:00 · 12s over",
+      "progress": null,
+      "state": "COMPROMISE",
+      "imageUrl": null
+    },
+    {
+      "id": "ins_week_completion",
+      "kind": "WEEK_COMPLETION",
+      "title": "Week 12",
+      "value": "5/6",
+      "caption": "Long run remaining",
+      "progress": 0.833,
+      "state": "ON_TRACK",
+      "imageUrl": null
+    },
+    {
+      "id": "ins_distance",
+      "kind": "WEEKLY_DISTANCE",
+      "title": "Total weekly distance",
+      "value": "22.8/39",
+      "caption": "km",
+      "progress": 0.585,
+      "state": "ON_TRACK",
+      "imageUrl": null
+    },
+    {
+      "id": "ins_countdown",
+      "kind": "RACE_COUNTDOWN",
+      "title": "HYROX Berlin",
+      "value": "57 days",
+      "caption": "Sunday, Sep 27",
+      "progress": 0.6,
+      "state": "NEUTRAL",
+      "imageUrl": "https://images.unsplash.com/photo-1560969184-10fe8719e047?w=800"
+    },
+    {
+      "id": "ins_split",
+      "kind": "DISCIPLINE_SPLIT",
+      "title": "Week 12 split",
+      "value": "5/6",
+      "caption": "Run 3/4 · Strength 2/2",
+      "progress": 0.833,
+      "state": "ON_TRACK",
+      "imageUrl": null
+    }
+  ]
+}
