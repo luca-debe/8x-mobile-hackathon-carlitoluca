@@ -323,7 +323,9 @@ function ConflictWell({
         <Text style={styles.wellTitle} numberOfLines={1}>
           {conflict.title}
         </Text>
-        <Text style={styles.wellWhen}>{conflict.when}</Text>
+        <Text style={styles.wellWhen} numberOfLines={1}>
+          {conflict.when}
+        </Text>
       </View>
       <PrimaryAction label="Resolve" compact onPress={onResolve} />
     </View>

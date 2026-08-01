@@ -238,17 +238,13 @@ export default function TodayScreen() {
           <Text style={styles.dateLine}>{formatDateLine(now)}</Text>
           {/* A greeting and nothing more. SPEC.md § Copy rules. */}
           <Text style={styles.greeting}>{greeting(user.firstName, now)}</Text>
-          <View style={styles.metaRow}>
-            <Text style={styles.meta}>
-              WEEK {currentWeek?.weekNumber ?? 1}/{weeks.length}
-            </Text>
-            <Text style={styles.metaSep}>·</Text>
-            <Text style={styles.meta} numberOfLines={1}>
-              {goal.raceName.toUpperCase()}
-            </Text>
-            <Text style={styles.metaSep}>·</Text>
+          <Text style={styles.meta} numberOfLines={1}>
+            WEEK {currentWeek?.weekNumber ?? 1}/{weeks.length}
+            <Text style={styles.metaSep}>{'  ·  '}</Text>
+            {goal.raceName.toUpperCase()}
+            <Text style={styles.metaSep}>{'  ·  '}</Text>
             <Text style={styles.metaAccent}>{countdownDays} DAYS OUT</Text>
-          </View>
+          </Text>
         </Reveal>
 
         <Reveal index={2} style={styles.section}>
@@ -413,13 +409,7 @@ const styles = StyleSheet.create({
   greetingBlock: { paddingHorizontal: space.gutter, gap: space.sm },
   dateLine: { ...type.caption },
   greeting: { ...type.serifHero },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    marginTop: 2,
-  },
-  meta: { ...type.micro, color: color.text.tertiary },
+  meta: { ...type.micro, color: color.text.tertiary, marginTop: 2 },
   metaSep: { ...type.micro, color: alpha(color.text.primary, 0.18) },
   metaAccent: { ...type.micro, color: color.accent.goal },
 

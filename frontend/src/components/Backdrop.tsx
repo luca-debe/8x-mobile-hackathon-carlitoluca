@@ -16,7 +16,10 @@ import { absoluteFill, color } from '@/design/tokens'
 export function Backdrop() {
   return (
     <View style={styles.root}>
-      <Svg style={StyleSheet.absoluteFill}>
+      {/* Width and height are explicit: an <Svg> sized only by style falls
+          back to the 300x150 intrinsic default, which painted the wash into
+          the top-left corner and left a hard edge down the screen. */}
+      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id="voltWash" cx="86%" cy="2%" r="78%">
             <Stop offset="0" stopColor={color.accent.goal} stopOpacity={0.085} />
