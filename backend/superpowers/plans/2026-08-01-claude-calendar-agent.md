@@ -54,7 +54,7 @@
 - `load_calendar(path: Path) -> CalendarFixture`
 - `save_calendar(path: Path, fixture: CalendarFixture) -> None`
 
-- [ ] **Step 1: Add the uv dependencies and package configuration**
+- [x] **Step 1: Add the uv dependencies and package configuration**
 
 Run:
 
@@ -72,7 +72,7 @@ testpaths = ["tests"]
 
 Set `.python-version` to `3.12`.
 
-- [ ] **Step 2: Write the failing round-trip test**
+- [x] **Step 2: Write the failing round-trip test**
 
 ```python
 def test_load_then_save_preserves_calendar_data(fixture_copy: Path) -> None:
@@ -83,13 +83,13 @@ def test_load_then_save_preserves_calendar_data(fixture_copy: Path) -> None:
     assert json.loads(fixture_copy.read_text())["events"][0]["title"] == "Saturday social event"
 ```
 
-- [ ] **Step 3: Verify the test fails before implementation**
+- [x] **Step 3: Verify the test fails before implementation**
 
 Run: `uv run pytest tests/test_calendar_store.py::test_load_then_save_preserves_calendar_data -v`
 
 Expected: FAIL during collection because `8x_hackathon` does not exist.
 
-- [ ] **Step 4: Implement the minimum data model and strict store**
+- [x] **Step 4: Implement the minimum data model and strict store**
 
 ```python
 @dataclass(frozen=True)
@@ -112,13 +112,13 @@ class CalendarFixture:
 
 `from_dict` requires the common six fixture fields, and also `runType`, `distance`, and `pace` for training events. It raises `ValueError` for malformed input. `to_dict` restores camelCase keys. `load_calendar` parses JSON into a `CalendarFixture`; `save_calendar` serializes it with two-space indentation and a final newline. `fixture_copy` copies `fixtures/calendar.json` into `tmp_path`.
 
-- [ ] **Step 5: Add malformed-training coverage and verify green**
+- [x] **Step 5: Add malformed-training coverage and verify green**
 
 Run: `uv run pytest tests/test_calendar_store.py -v`
 
 Expected: PASS for the round-trip and malformed-training tests.
 
-- [ ] **Step 6: Commit the isolated setup**
+- [x] **Step 6: Commit the isolated setup**
 
 ```bash
 git add .python-version pyproject.toml uv.lock src/8x_hackathon tests/conftest.py tests/test_calendar_store.py
@@ -137,7 +137,7 @@ git commit -m "feat: add calendar fixture store"
 - `validate_changes(fixture: CalendarFixture, changes: list[ProposedChange], today: date) -> list[CalendarEvent]`
 - `apply_changes(fixture: CalendarFixture, changes: list[ProposedChange], today: date) -> CalendarFixture`
 
-- [ ] **Step 1: Write failing safety tests**
+- [x] **Step 1: Write failing safety tests**
 
 ```python
 def test_rejects_a_change_to_a_personal_event(calendar_fixture: CalendarFixture) -> None:
@@ -162,13 +162,13 @@ def test_valid_change_updates_only_its_training_event(calendar_fixture: Calendar
     assert moved.start_time == "2026-08-03T07:00:00+02:00"
 ```
 
-- [ ] **Step 2: Verify the tests fail before validation exists**
+- [x] **Step 2: Verify the tests fail before validation exists**
 
 Run: `uv run pytest tests/test_validation.py -v`
 
 Expected: FAIL with missing `8x_hackathon.validation`.
 
-- [ ] **Step 3: Implement validator and immutable application**
+- [x] **Step 3: Implement validator and immutable application**
 
 ```python
 def validate_changes(fixture: CalendarFixture, changes: list[ProposedChange], today: date) -> list[CalendarEvent]:
@@ -187,13 +187,13 @@ def validate_changes(fixture: CalendarFixture, changes: list[ProposedChange], to
 
 `merge_change` allows only `startTime`, `endTime`, `title`, `description`, `runType`, `distance`, and `pace`, and accepts only actions `move` and `edit`. Validate start before end, reject an event in the past, reject a moved start after `today + timedelta(days=10)`, and reject half-open interval overlap with work/personal events. `apply_changes` calls validation first and returns a replacement fixture without mutating its argument.
 
-- [ ] **Step 4: Add edge cases and verify green**
+- [x] **Step 4: Add edge cases and verify green**
 
 Add one test each for a past event, an eleventh-day move, a work overlap, reversed times, and an unsupported field. Run: `uv run pytest tests/test_validation.py -v`
 
 Expected: PASS for every rejection and the valid application.
 
-- [ ] **Step 5: Commit the validation boundary**
+- [x] **Step 5: Commit the validation boundary**
 
 ```bash
 git add src/8x_hackathon/models.py src/8x_hackathon/validation.py tests/test_validation.py
@@ -210,7 +210,7 @@ git commit -m "feat: validate training proposals"
 - `ClaudeCoordinator(client).propose(fixture: CalendarFixture, feedback: str, today: date) -> AgentOutcome`
 - `AgentOutcome(status: str, changes: list[ProposedChange], message: str)` where status is `proposal`, `goal_revision_required`, or `no_change`.
 
-- [ ] **Step 1: Write the failing native-tool-call test**
+- [x] **Step 1: Write the failing native-tool-call test**
 
 ```python
 def test_tool_loop_collects_a_reschedule(calendar_fixture: CalendarFixture) -> None:
@@ -228,13 +228,13 @@ def test_tool_loop_collects_a_reschedule(calendar_fixture: CalendarFixture) -> N
     assert outcome.changes[0].training_event_id == "training-2026-08-04-tempo"
 ```
 
-- [ ] **Step 2: Verify the test fails before the coordinator exists**
+- [x] **Step 2: Verify the test fails before the coordinator exists**
 
 Run: `uv run pytest tests/test_claude_coordinator.py::test_tool_loop_collects_a_reschedule -v`
 
 Expected: FAIL with missing `8x_hackathon.claude_coordinator`.
 
-- [ ] **Step 3: Implement the bounded coordinator**
+- [x] **Step 3: Implement the bounded coordinator**
 
 Define `MODEL = "claude-haiku-4-5-20251001"` and `MAX_TOOL_ROUNDS = 3`. The production client factory must call `load_dotenv()`, read `CLAUDE_API_KEY`, raise `ConfigurationError` if absent, and call `Anthropic(api_key=api_key)`.
 
@@ -242,13 +242,13 @@ Pass the goal, feedback, current date, and only calendar events in the 10-day wi
 
 Return `no_change` for text-only responses, `goal_revision_required` with zero changes after that tool, and `proposal` after change tools. Reject blank feedback, unknown tool names, malformed tool input, and more than three rounds with `CoordinatorError`.
 
-- [ ] **Step 4: Add behavior cases and verify green**
+- [x] **Step 4: Add behavior cases and verify green**
 
 Add fake-client tests for session editing, goal revision, text-only no change, unknown tools, blank feedback, and the configured model ID. Run: `uv run pytest tests/test_claude_coordinator.py -v`
 
 Expected: PASS without any fixture write.
 
-- [ ] **Step 5: Commit the Claude boundary**
+- [x] **Step 5: Commit the Claude boundary**
 
 ```bash
 git add src/8x_hackathon/claude_coordinator.py tests/test_claude_coordinator.py
@@ -266,7 +266,7 @@ git commit -m "feat: add Claude proposal coordinator"
 - `run_session(input_fn, output_fn, coordinator, fixture_path: Path, today: date) -> int`
 - `main() -> None`
 
-- [ ] **Step 1: Write failing decline and approval tests**
+- [x] **Step 1: Write failing decline and approval tests**
 
 ```python
 def test_declining_a_proposal_does_not_write_the_fixture(fixture_copy: Path) -> None:
@@ -281,13 +281,13 @@ def test_approving_a_proposal_writes_the_fixture(fixture_copy: Path) -> None:
     assert "2026-08-03T07:00:00+02:00" in fixture_copy.read_text()
 ```
 
-- [ ] **Step 2: Verify the tests fail before the CLI exists**
+- [x] **Step 2: Verify the tests fail before the CLI exists**
 
 Run: `uv run pytest tests/test_cli.py -v`
 
 Expected: FAIL with missing `8x_hackathon.cli`.
 
-- [ ] **Step 3: Implement the interactive flow**
+- [x] **Step 3: Implement the interactive flow**
 
 ```python
 feedback = input_fn("How did training go today? ").strip()
@@ -311,7 +311,7 @@ Render each proposed before/after change before prompting. `main()` uses `Path("
 
 Update `AGENTS.md` to replace OpenAI-specific text with Anthropic/Claude, identify `CLAUDE_API_KEY`, name the configurable Haiku default, and describe the terminal `y/n` approval flow. Retain all existing product rules.
 
-- [ ] **Step 4: Add failure cases and verify all tests green**
+- [x] **Step 4: Add failure cases and verify all tests green**
 
 Add tests for empty feedback, goal revision bypassing the approval prompt, a malformed proposal preserving bytes, and a coordinator failure preserving bytes. Run:
 
@@ -322,11 +322,11 @@ uv run pytest -v
 
 Expected: PASS with only temporary fixture writes.
 
-- [ ] **Step 5: Smoke-test the command with a declined proposal**
+- [x] **Step 5: Smoke-test the command with a declined proposal**
 
 Run `uv run 8x-hackathon`, enter feedback, and reply `n`. Then run `git diff -- fixtures/calendar.json`; expected output is empty.
 
-- [ ] **Step 6: Commit the CLI and documentation**
+- [x] **Step 6: Commit the CLI and documentation**
 
 ```bash
 git add AGENTS.md src/8x_hackathon/cli.py tests/test_cli.py docs/superpowers/specs/2026-08-01-claude-calendar-agent-design.md
