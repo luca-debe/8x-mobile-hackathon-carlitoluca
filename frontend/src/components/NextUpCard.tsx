@@ -436,7 +436,9 @@ const styles = StyleSheet.create({
   },
   timeFill: {
     height: 2,
-    backgroundColor: color.accent.goal,
+    /* Held back from full accent: this restates the countdown chip as a
+       peripheral cue, so it must not out-shout the action below it. */
+    backgroundColor: color.accent.deep,
   },
 
   nextRow: {
