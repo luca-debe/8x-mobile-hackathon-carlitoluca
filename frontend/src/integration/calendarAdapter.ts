@@ -12,6 +12,7 @@ import type {
   BackendEvent,
   BackendRunType,
 } from '@shared/wire'
+import type { EditableEventField } from '@shared/coach'
 
 /**
  * Backend wire format → app contract.
@@ -27,7 +28,7 @@ import type {
  * values.
  */
 
-const RUN_TYPE_TO_SESSION_TYPE: Record<BackendRunType, SessionType> = {
+export const RUN_TYPE_TO_SESSION_TYPE: Record<BackendRunType, SessionType> = {
   easy: 'EASY',
   steady: 'STEADY',
   tempo: 'TEMPO',
@@ -38,7 +39,7 @@ const RUN_TYPE_TO_SESSION_TYPE: Record<BackendRunType, SessionType> = {
   'mobility-stability': 'MOBILITY',
 }
 
-const RUN_TYPE_TO_DISCIPLINE: Record<BackendRunType, Discipline> = {
+export const RUN_TYPE_TO_DISCIPLINE: Record<BackendRunType, Discipline> = {
   easy: 'RUN',
   steady: 'RUN',
   tempo: 'RUN',
@@ -297,3 +298,68 @@ export function adaptCalendar(calendar: BackendCalendar): AdaptedCalendar {
     raceSessionId: race?.id ?? null,
   }
 }
+
+/**
+ * Apply a coach proposal's `after` fields to a session.
+ *
+ * The coach speaks the wire's vocabulary — `runType`, `distance: "6 km"`,
+ * `startTime` — because `shared/coach.ts` mirrors the backend's own
+ * `ProposedChange`. Translating that into the contract is the same job this
+ * file already does for the calendar, so it lives here rather than in the
+ * store: one place that knows `"6 km"` is a number and `"tempo"` is a
+ * discipline plus a session type.
+ *
+ * Unknown keys are ignored rather than thrown on. `EditableEventField` is the
+ * closed set the backend validates against; anything outside it should not
+ * silently become part of a session.
+ */
+export function applyProposedFields(
+  session: Session,
+  after: Partial<Record<EditableEventField, string>>,
+): Session {
+  let next: Session = { ...session }
+
+  if (after.title) next.title = after.title
+
+  if (after.startTime || after.endTime) {
+    const start = after.startTime ?? next.start
+    const end = after.endTime ?? next.end
+    next.start = start
+    next.end = end
+    next.durationMinutes = Math.max(
+      1,
+      Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60_000),
+    )
+    // A session moved out of a collision is no longer in one. Same rule the
+    // store applies to a drag, so the two routes cannot disagree.
+    if (next.status === 'IN_CONFLICT') next.status = 'MOVED'
+  }
+
+  if (after.runType && isBackendRunType(after.runType)) {
+    const defaults = SESSION_DEFAULTS[after.runType]
+    next.discipline = RUN_TYPE_TO_DISCIPLINE[after.runType]
+    next.sessionType = RUN_TYPE_TO_SESSION_TYPE[after.runType]
+    next.load = defaults.load
+    next.constraints = {
+      ...defaults.constraints,
+      minDurationMinutes: Math.min(
+        defaults.constraints.minDurationMinutes,
+        next.durationMinutes,
+      ),
+    }
+  }
+
+  if (after.distance) next.distanceKm = parseDistanceKm(after.distance)
+
+  // Pace has no field of its own in the contract, so it joins the description —
+  // exactly as `adaptSession` does when the calendar first arrives.
+  if (after.description || after.pace) {
+    const body = after.description ?? session.description
+    next.description = [body, after.pace].filter(Boolean).join(' · ')
+  }
+
+  return next
+}
+
+const isBackendRunType = (value: string): value is BackendRunType =>
+  value in RUN_TYPE_TO_DISCIPLINE

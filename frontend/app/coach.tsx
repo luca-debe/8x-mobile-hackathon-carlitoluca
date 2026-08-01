@@ -48,6 +48,12 @@ export default function CoachScreen() {
 
   const sessions = usePlanStore((s) => s.sessions)
   const preferences = usePlanStore((s) => s.preferences)
+  const applyCoachChanges = usePlanStore((s) => s.applyCoachChanges)
+
+  /** Set once a proposal has actually landed in the plan, not merely offered. */
+  const [applied, setApplied] = useState(false)
+  /** A proposal naming sessions this device does not have. Rare, but not silent. */
+  const [unmatched, setUnmatched] = useState(false)
 
   /**
    * With no ElevenLabs key configured the real recorder cannot open, so the
@@ -88,9 +94,24 @@ export default function CoachScreen() {
   const tapOrb = useCallback(() => {
     if (busy) return
     haptic.select()
+    setApplied(false)
+    setUnmatched(false)
     if (turn.state === 'LISTENING') void turn.finish()
     else void turn.listen()
   }, [busy, turn])
+
+  /**
+   * The plan changes here and nowhere else in this screen. `applied` only
+   * flips when the store reports rows it actually touched, so a proposal
+   * naming a session this device does not have cannot show a tick.
+   */
+  const approve = useCallback(
+    (changes: Parameters<typeof applyCoachChanges>[0]) => {
+      if (applyCoachChanges(changes) > 0) setApplied(true)
+      else setUnmatched(true)
+    },
+    [applyCoachChanges],
+  )
 
   const send = useCallback(() => {
     const text = typed.trim()
@@ -139,8 +160,14 @@ export default function CoachScreen() {
             <VoiceOrb size={ORB} state={turn.state} />
           </Pressable>
 
-          <Animated.View key={turn.state} entering={FadeIn.duration(200)} style={styles.status}>
-            <Text style={styles.statusLine}>{statusFor(turn)}</Text>
+          <Animated.View
+            key={`${turn.state}-${applied}`}
+            entering={FadeIn.duration(200)}
+            style={styles.status}
+          >
+            <Text style={styles.statusLine}>
+              {applied ? 'Your plan is updated' : statusFor(turn)}
+            </Text>
             <Text style={styles.hint}>{hintFor(turn)}</Text>
           </Animated.View>
 
@@ -148,13 +175,22 @@ export default function CoachScreen() {
             <Animated.View entering={FadeInDown.duration(260)} style={styles.answer}>
               <CoachAnswer
                 turn={turn}
+                onApprove={approve}
+                applied={applied}
                 resolveTitle={(id) => sessions.find((s) => s.id === id)?.title ?? null}
                 voiceEnabled={preferences.voiceEnabled}
               />
+              {unmatched ? (
+                <Text style={styles.unmatched}>
+                  Those sessions are not in this plan. Nothing was changed.
+                </Text>
+              ) : null}
               {answered ? (
                 <Pressable
                   onPress={() => {
                     haptic.select()
+                    setApplied(false)
+                    setUnmatched(false)
                     turn.reset()
                   }}
                   accessibilityRole="button"
@@ -279,6 +315,7 @@ const styles = StyleSheet.create({
   hint: { ...type.micro, color: color.text.tertiary },
 
   answer: { alignSelf: 'stretch', gap: space.lg, marginTop: space.sm },
+  unmatched: { ...type.callout, color: color.state.atRisk },
   again: {
     alignSelf: 'center',
     borderRadius: radius.pill,

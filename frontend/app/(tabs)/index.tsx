@@ -304,11 +304,13 @@ export default function TodayScreen() {
         <DigestReader digest={openDigest} onClose={() => setOpenDigest(null)} />
       ) : null}
 
+      {/* Clears the launcher orb, which occupies the bottom-right corner from
+          24 to about 110. A toast landing behind it hides its own undo. */}
       <Toast
         toast={toast}
         onUndo={undo}
         onDismiss={dismissToast}
-        bottomOffset={insets.bottom + 76}
+        bottomOffset={insets.bottom + 124}
       />
     </View>
   )

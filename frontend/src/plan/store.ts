@@ -7,6 +7,8 @@ import type {
   ResolveResponse,
   Session,
 } from '@/domain/contract'
+import type { ProposedChange } from '@shared/coach'
+import { applyProposedFields } from '@/integration/calendarAdapter'
 import { evaluateSlot } from './constraints'
 import { estimateDelta } from './projection'
 
@@ -52,6 +54,12 @@ export interface PlanState {
   setConflict: (conflict: ResolveResponse | null) => void
   applyOption: (option: ResolutionOption) => void
   skipSession: (sessionId: string) => void
+  /**
+   * Apply an approved coach proposal. Returns the number of changes that
+   * landed — a proposal naming a session this device does not have applies
+   * nothing, and the caller has to be able to say so rather than claim success.
+   */
+  applyCoachChanges: (changes: ProposedChange[]) => number
 }
 
 export interface PlanSeed {
@@ -224,6 +232,34 @@ export const createPlanStore = (seed: PlanSeed) =>
         activeConflict: null,
         toast: { message: 'Session skipped.', undoable: true },
       })
+    },
+
+    applyCoachChanges: (changes) => {
+      const state = get()
+      const byId = new Map(changes.map((c) => [c.trainingEventId, c]))
+
+      let applied = 0
+      const sessions = state.sessions.map((session) => {
+        const change = byId.get(session.id)
+        if (!change) return session
+        applied += 1
+        return applyProposedFields(session, change.after)
+      })
+
+      // Nothing matched. Leave the plan and the rollback point alone: arming an
+      // undo for a change that never happened would revert the previous one.
+      if (applied === 0) return 0
+
+      set({
+        snapshot: { sessions: state.sessions, goal: state.goal },
+        sessions,
+        toast: {
+          message: applied === 1 ? 'Change applied.' : `${applied} changes applied.`,
+          undoable: true,
+        },
+      })
+
+      return applied
     },
   }))
 

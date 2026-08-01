@@ -1,10 +1,16 @@
 import React from 'react'
-import { StyleSheet, View, type ViewProps, type ViewStyle } from 'react-native'
+import {
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { absoluteFill, color, gradient, radius, shadow } from '@/design/tokens'
 
 interface Props extends ViewProps {
-  style?: ViewStyle | ViewStyle[]
+  style?: StyleProp<ViewStyle>
   /** Defaults to the card radius. */
   corner?: number
   /** Adds the one permitted shadow. Reserve it for genuinely lifted things. */
@@ -35,7 +41,7 @@ export function Surface({
         styles.root,
         { borderRadius: corner },
         lifted ? shadow.lifted : null,
-        style as ViewStyle,
+        style,
       ]}
     >
       <LinearGradient

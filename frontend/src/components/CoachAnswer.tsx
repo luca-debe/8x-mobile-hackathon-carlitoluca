@@ -1,10 +1,13 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import type { ProposedChange } from '@shared/coach'
+import type { EditableEventField, ProposedChange } from '@shared/coach'
 import { haptic } from '@/design/haptics'
+import { formatClock, formatRelativeDay } from '@/format/time'
+import { now as clockNow } from '@/runtime/clock'
 import { alpha, color, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import type { CoachTurn } from '@/coach/useCoachTurn'
+import { Icon } from './Icon'
 import { Surface } from './Surface'
 import { VoiceBrief } from './VoiceBrief'
 
@@ -12,6 +15,12 @@ interface Props {
   turn: CoachTurn
   /** Applies the proposal. Null hides the approve control. */
   onApprove?: ((changes: ProposedChange[]) => void) | null
+  /**
+   * Set once the proposal has landed in the plan. Swaps the approve control
+   * for a confirmation, so "I would change" and "I changed" are never the same
+   * screen — the athlete has to be able to tell which one they are looking at.
+   */
+  applied?: boolean
   /** Resolves a training event id to a session title, when the caller can. */
   resolveTitle?: (trainingEventId: string) => string | null
   /** The athlete's `Preferences.voiceEnabled`. */
@@ -27,6 +36,7 @@ interface Props {
 export function CoachAnswer({
   turn,
   onApprove = null,
+  applied = false,
   resolveTitle,
   voiceEnabled = true,
 }: Props) {
@@ -50,13 +60,14 @@ export function CoachAnswer({
 
       {turn.outcome ? (
         <>
-          <Text style={styles.headline}>{headlineFor(turn)}</Text>
+          <Text style={styles.headline}>{headlineFor(turn, applied)}</Text>
 
           {changes.map((change) => (
             <ChangeRow
               key={`${change.trainingEventId}-${change.action}`}
               change={change}
               title={resolveTitle?.(change.trainingEventId) ?? change.trainingEventId}
+              applied={applied}
             />
           ))}
 
@@ -68,16 +79,32 @@ export function CoachAnswer({
             label="COACH"
           />
 
-          {onApprove && changes.length > 0 ? (
+          {changes.length > 0 && applied ? (
+            <View style={styles.appliedRow} accessibilityRole="summary">
+              <View style={styles.appliedMark}>
+                <Icon name="check" size={14} tint={color.text.inverse} weight={2.6} />
+              </View>
+              <Text style={styles.appliedLabel}>
+                {changes.length === 1
+                  ? 'Applied to your plan'
+                  : `${changes.length} changes applied to your plan`}
+              </Text>
+            </View>
+          ) : null}
+
+          {onApprove && changes.length > 0 && !applied ? (
             <Pressable
               style={styles.approveButton}
               accessibilityRole="button"
+              accessibilityLabel="Apply these changes"
               onPress={() => {
-                haptic.commit()
+                haptic.success()
                 onApprove(changes)
               }}
             >
-              <Text style={styles.approveLabel}>Apply these changes</Text>
+              <Text style={styles.approveLabel}>
+                {changes.length === 1 ? 'Apply this change' : 'Apply these changes'}
+              </Text>
             </Pressable>
           ) : null}
         </>
@@ -86,11 +113,13 @@ export function CoachAnswer({
   )
 }
 
-/** The line the coach leads with, by what it concluded. */
-export function headlineFor(turn: CoachTurn): string {
+/** The line the coach leads with, by what it concluded — and whether it happened. */
+export function headlineFor(turn: CoachTurn, applied = false): string {
   switch (turn.outcome?.status) {
     case 'proposal':
-      return 'Here is what I would change.'
+      // Conditional until it lands, past tense after. The same sentence for
+      // both would leave the athlete unsure whether their plan had moved.
+      return applied ? 'Here is what I changed.' : 'Here is what I would change.'
     case 'goal_revision_required':
       return 'Your target needs revisiting.'
     default:
@@ -104,13 +133,45 @@ export function failureCopy(turn: CoachTurn): string {
     : 'I could not reach the planner. Try again in a moment.'
 }
 
-function ChangeRow({ change, title }: { change: ProposedChange; title: string }) {
+const FIELD_LABEL: Record<EditableEventField, string> = {
+  startTime: 'Starts',
+  endTime: 'Ends',
+  title: 'Title',
+  description: 'Notes',
+  runType: 'Type',
+  distance: 'Distance',
+  pace: 'Pace',
+}
+
+const ISO_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/
+
+/**
+ * The proposal speaks the wire's language. An ISO stamp is not something an
+ * athlete can check at a glance, and checking it is the entire point of showing
+ * the change before applying it.
+ */
+function readable(value: string): string {
+  if (!ISO_STAMP.test(value)) return value
+  const when = new Date(value)
+  if (Number.isNaN(when.getTime())) return value
+  return `${formatRelativeDay(when, clockNow())} ${formatClock(when)}`
+}
+
+function ChangeRow({
+  change,
+  title,
+  applied,
+}: {
+  change: ProposedChange
+  title: string
+  applied: boolean
+}) {
   return (
-    <Surface style={styles.change}>
+    <Surface style={[styles.change, applied && styles.changeApplied]}>
       <View style={styles.changeBody}>
         <View style={styles.changeHeader}>
-          <Text style={styles.changeAction}>
-            {change.action === 'move' ? 'MOVE' : 'EDIT'}
+          <Text style={[styles.changeAction, applied && styles.changeActionDone]}>
+            {applied ? 'CHANGED' : change.action === 'move' ? 'MOVE' : 'EDIT'}
           </Text>
           <Text style={styles.changeTitle} numberOfLines={1}>
             {title}
@@ -120,7 +181,9 @@ function ChangeRow({ change, title }: { change: ProposedChange; title: string })
 
         {Object.entries(change.after).map(([field, value]) => (
           <Text key={field} style={styles.changeField}>
-            {field} → {value}
+            {FIELD_LABEL[field as EditableEventField] ?? field}
+            {'  →  '}
+            {readable(value)}
           </Text>
         ))}
       </View>
@@ -144,6 +207,7 @@ const styles = StyleSheet.create({
   failure: { ...type.callout, color: color.state.atRisk },
 
   change: { borderRadius: radius.inner },
+  changeApplied: { borderColor: alpha(color.accent.goal, 0.35) },
   changeBody: { padding: space.md, gap: space.xs },
   changeHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   changeAction: {
@@ -154,6 +218,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xs,
     paddingVertical: 2,
     overflow: 'hidden',
+  },
+  changeActionDone: {
+    color: color.text.inverse,
+    backgroundColor: color.accent.goal,
   },
   changeTitle: { ...type.headline, flex: 1 },
   changeReason: { ...type.subhead, color: color.text.secondary },
@@ -170,4 +238,20 @@ const styles = StyleSheet.create({
     color: color.text.inverse,
     textTransform: 'uppercase',
   },
+
+  appliedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.xs,
+  },
+  appliedMark: {
+    width: 22,
+    height: 22,
+    borderRadius: radius.pill,
+    backgroundColor: color.accent.goal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  appliedLabel: { ...type.micro, color: color.accent.goal, textTransform: 'uppercase' },
 })

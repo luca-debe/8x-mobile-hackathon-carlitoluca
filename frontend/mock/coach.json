@@ -28,16 +28,16 @@
         "status": "proposal",
         "changes": [
           {
-            "trainingEventId": "training-2026-08-06-intervals",
+            "trainingEventId": "training-2026-08-06-easy",
             "action": "move",
             "after": {
               "startTime": "2026-08-07T06:30:00+02:00",
               "endTime": "2026-08-07T07:45:00+02:00"
             },
-            "reason": "You are in Munich Thursday. Friday 06:30 is the first slot that clears your calendar and keeps 48 hours before the long run."
+            "reason": "You are in Munich all Thursday. Friday 06:30 is the only slot the trip leaves, and easy running the day before a long run does not compromise it."
           }
         ],
-        "message": "Intervals move to Friday 06:30. That is the only slot this week that clears your Munich trip and still leaves two days before Sunday's long run. Your projected finish does not change."
+        "message": "Thursday's easy run moves to Friday 06:30. That is the only slot your Munich trip leaves, and an easy run the day before Saturday's long run costs nothing. Your projected finish does not change."
       }
     },
     {
