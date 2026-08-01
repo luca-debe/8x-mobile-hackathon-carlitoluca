@@ -180,8 +180,14 @@ export default function TodayScreen() {
         <Animated.View style={[styles.headerFill, headerFillStyle]} pointerEvents="none" />
 
         <View style={styles.headerRow}>
-          <Pressable style={styles.avatar} accessibilityRole="button" accessibilityLabel="Profile">
-            <Text style={styles.avatarLetter}>{user.firstName.charAt(0)}</Text>
+          <Pressable
+            style={styles.avatarHit}
+            accessibilityRole="button"
+            accessibilityLabel="Profile"
+          >
+            <View style={styles.avatar}>
+              <Text style={styles.avatarLetter}>{user.firstName.charAt(0)}</Text>
+            </View>
           </Pressable>
 
           <Animated.View style={[styles.headerTitle, headerTitleStyle]} pointerEvents="none">
@@ -352,11 +358,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter - 4,
     height: layout.headerCollapsed,
   },
+  /* The disc reads at 34pt; the tap target is a full 44. Story 77. */
+  avatarHit: {
+    width: layout.minTapTarget,
+    height: layout.minTapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   avatar: {
     width: 34,
     height: 34,
     borderRadius: radius.pill,
-    marginHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: color.bg.surface,

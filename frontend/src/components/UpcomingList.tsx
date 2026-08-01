@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { itemSubtitle, itemTint } from '@/design/items'
-import { alpha, color, radius, space } from '@/design/tokens'
+import { alpha, color, layout, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import { formatClock, formatRelativeDay } from '@/format/time'
 import type { UpcomingEntry } from '@/today/upcoming'
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    minHeight: 40,
+    minHeight: layout.minTapTarget,
   },
   time: {
     ...type.data,

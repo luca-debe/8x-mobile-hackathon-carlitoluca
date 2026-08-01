@@ -10,7 +10,7 @@ import type { Commitment, Session } from '@/domain/contract'
 import { haptic } from '@/design/haptics'
 import { itemKindLabel, itemSubtitle, itemTint } from '@/design/items'
 import { spring } from '@/design/motion'
-import { alpha, color, radius, space } from '@/design/tokens'
+import { alpha, color, layout, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import { skipCost } from '@/plan/projection'
 import {
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    minHeight: 28,
+    minHeight: layout.minTapTarget,
   },
   nextDot: {
     width: 6,
@@ -483,8 +483,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actionCompact: {
-    paddingVertical: space.sm,
+    height: layout.minTapTarget,
+    paddingVertical: 0,
     paddingHorizontal: space.lg,
+    justifyContent: 'center',
   },
   actionLabel: {
     ...type.micro,
