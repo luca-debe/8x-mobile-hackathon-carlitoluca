@@ -20,7 +20,7 @@ const renderSheet = async (
 ) => {
   const props = {
     conflict,
-    currentProjectedSeconds: 5352,
+    currentProjectedSeconds: 11730,
     onChoose: jest.fn(),
     onSkip: jest.fn(),
     onDismiss: jest.fn(),
@@ -34,9 +34,9 @@ const renderSheet = async (
   return { props, view }
 }
 
-const hero = () => fixtureFor('ses_w13_tue_tempo')!
-const deadEnd = () => fixtureFor('ses_w13_sun_long')!
-const freeMove = () => fixtureFor('ses_w13_mon_strength')!
+const hero = () => fixtureFor('training-2026-08-04-tempo')!
+const deadEnd = () => fixtureFor('training-2026-08-08-long-run')!
+const freeMove = () => fixtureFor('training-2026-08-05-mobility')!
 
 describe('ConflictSheet — hero conflict', () => {
   it('renders nothing when there is no conflict', async () => {
@@ -44,7 +44,7 @@ describe('ConflictSheet — hero conflict', () => {
       <SafeAreaProvider initialMetrics={metrics}>
         <ConflictSheet
           conflict={null}
-          currentProjectedSeconds={5352}
+          currentProjectedSeconds={11730}
           onChoose={jest.fn()}
           onSkip={jest.fn()}
           onDismiss={jest.fn()}
@@ -61,31 +61,31 @@ describe('ConflictSheet — hero conflict', () => {
 
   it('shows every option slot', async () => {
     const { view } = await renderSheet(hero())
-    expect(view.getByText('Wed 06:30')).toBeTruthy()
-    expect(view.getByText('Thu 06:30')).toBeTruthy()
-    expect(view.getByText('Tue 06:30')).toBeTruthy()
+    expect(view.getByText('Wed 06:00')).toBeTruthy()
+    expect(view.getByText('Thu 06:00')).toBeTruthy()
+    expect(view.getByText('Tue 19:45')).toBeTruthy()
   })
 
   it('prices every option in goal time', async () => {
     const { view } = await renderSheet(hero())
-    expect(view.getByText('1:29:28')).toBeTruthy()
-    expect(view.getByText('1:29:32')).toBeTruthy()
-    expect(view.getByText('1:29:55')).toBeTruthy()
+    expect(view.getByText('3:15:42')).toBeTruthy()
+    expect(view.getByText('3:16:08')).toBeTruthy()
+    expect(view.getByText('3:16:42')).toBeTruthy()
   })
 
   it('shows the signed cost of each option', async () => {
     const { view } = await renderSheet(hero())
-    expect(view.getByText('+0:16')).toBeTruthy()
-    expect(view.getByText('+0:20')).toBeTruthy()
-    expect(view.getByText('+0:43')).toBeTruthy()
+    expect(view.getByText('+0:12')).toBeTruthy()
+    expect(view.getByText('+0:38')).toBeTruthy()
+    expect(view.getByText('+1:12')).toBeTruthy()
   })
 
   // Story 48 — inaction must be priced, not free.
   it('prices doing nothing as prominently as the alternatives', async () => {
     const { view } = await renderSheet(hero())
     expect(view.getByText('Skip it')).toBeTruthy()
-    expect(view.getByText('1:31:20')).toBeTruthy()
-    expect(view.getByText('+2:08')).toBeTruthy()
+    expect(view.getByText('3:19:15')).toBeTruthy()
+    expect(view.getByText('+3:45')).toBeTruthy()
   })
 
   it('states the remaining skip margin', async () => {
@@ -101,18 +101,24 @@ describe('ConflictSheet — hero conflict', () => {
   // Story 50 — no trading one problem for a hidden one.
   it('names the second-order cost of each option', async () => {
     const { view } = await renderSheet(hero())
-    expect(view.getByText('Recovery run moves to Wednesday evening.')).toBeTruthy()
     expect(
-      view.getByText('Simulation moves to Saturday morning, before your 17:20 flight.'),
+      view.getByText(
+        'Finishes before your 07:15 standup. Mobility work moves to the evening.',
+      ),
+    ).toBeTruthy()
+    expect(
+      view.getByText(
+        "Displaces Thursday's easy run and tightens recovery before the weekend long run.",
+      ),
     ).toBeTruthy()
   })
 
   it('reports the chosen option when one is tapped', async () => {
     const user = userEvent.setup()
     const { props, view } = await renderSheet(hero())
-    await user.press(view.getByText('Wed 06:30'))
+    await user.press(view.getByText('Wed 06:00'))
     expect(props.onChoose).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'opt_wed_am' }),
+      expect.objectContaining({ id: 'opt_wed_early' }),
     )
   })
 
@@ -154,12 +160,12 @@ describe('ConflictSheet — dead end', () => {
 
   it('offers a target that is still reachable', async () => {
     const { view } = await renderSheet(deadEnd())
-    expect(view.getByText('1:30:00 is still reachable.')).toBeTruthy()
+    expect(view.getByText('3:17:00 is still reachable.')).toBeTruthy()
   })
 
   it('still prices doing nothing', async () => {
     const { view } = await renderSheet(deadEnd())
-    expect(view.getByText('1:31:08')).toBeTruthy()
+    expect(view.getByText('3:19:50')).toBeTruthy()
   })
 
   it('warns when the target has no margin left', async () => {
@@ -182,7 +188,7 @@ describe('ConflictSheet — free move', () => {
 
   it('shows a single option when only one exists', async () => {
     const { view } = await renderSheet(freeMove())
-    expect(view.getByText('Mon 19:30')).toBeTruthy()
+    expect(view.getByText('Wed 19:00')).toBeTruthy()
   })
 
   it('omits the tradeoff line when there is genuinely no tradeoff', async () => {

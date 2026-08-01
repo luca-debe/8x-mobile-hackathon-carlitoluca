@@ -20,21 +20,17 @@ import { absoluteFill, color, layout, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
 import { WEEKDAY_LONG, weekOf } from '@/format/dates'
 import { formatClock, formatDateLine } from '@/format/time'
-import {
-  currentWeek,
-  digests,
-  insights as insightFixture,
-  plan,
-  resolver,
-  usePlanStore,
-  user,
-} from '@/runtime/store'
+import { digests, insights as insightFixture, resolver, usePlanStore, user } from '@/runtime/store'
 import { now as clockNow } from '@/runtime/clock'
 import { greeting } from '@/today/greeting'
+import { currentWeekOf, deriveWeeks, planProgress } from '@/plan/derive'
 import { liveInsights } from '@/today/insights'
 import { selectNextUp } from '@/today/nextUp'
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView)
+
+/** Matches the recorded exchanges in mock/conflicts.json. */
+const PLAN_ID = 'plan_berlin_marathon'
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets()
@@ -54,6 +50,17 @@ export default function TodayScreen() {
   const [selected, setSelected] = useState(now)
   const [openDigest, setOpenDigest] = useState<Digest | null>(null)
 
+  const preferences = usePlanStore((s) => s.preferences)
+
+  // Plan structure is derived from live sessions, so completing or moving one
+  // moves the week bar and the header ring instead of leaving them frozen.
+  const weeks = useMemo(
+    () => deriveWeeks(sessions, goal.raceDate),
+    [sessions, goal.raceDate],
+  )
+  const currentWeek = useMemo(() => currentWeekOf(weeks, now), [weeks, now])
+  const planProgressValue = useMemo(() => planProgress(weeks, now), [weeks, now])
+
   const days = useMemo(() => weekOf(now), [now])
   const nextUp = useMemo(
     () => selectNextUp({ now, sessions, commitments }),
@@ -62,8 +69,8 @@ export default function TodayScreen() {
 
   // The projected-finish card must never render a stale number.
   const insights = useMemo(
-    () => liveInsights(insightFixture, goal),
-    [goal],
+    () => liveInsights(insightFixture, goal, weeks, sessions, now),
+    [goal, weeks, sessions, now],
   )
 
   // The first conflicted session drives the Next Up card's conflicted variant.
@@ -123,16 +130,16 @@ export default function TodayScreen() {
     const sessionId = conflictedSession?.id
     if (!sessionId) return
     const result = await resolver.resolve({
-      planId: plan.id,
+      planId: PLAN_ID,
       disruption: {
         type: 'OVERLAP',
         sessionId,
         collidesWith: collidingCommitmentIds,
       },
-      context: { calendar: commitments, preferences: user.preferences },
+      context: { calendar: commitments, preferences },
     })
     if (result.response) setConflict(result.response)
-  }, [conflictedSession, collidingCommitmentIds, commitments, setConflict])
+  }, [conflictedSession, collidingCommitmentIds, commitments, preferences, setConflict])
 
   const choose = useCallback(
     (option: ResolutionOption) => applyOption(option),
@@ -143,7 +150,7 @@ export default function TodayScreen() {
     if (activeConflict) skipSession(activeConflict.sessionId)
   }, [activeConflict, skipSession])
 
-  const planProgress = plan.currentWeek / plan.totalWeeks
+
 
   return (
     <View style={styles.root}>
@@ -160,11 +167,11 @@ export default function TodayScreen() {
           <Pressable
             style={styles.headerCentre}
             accessibilityRole="button"
-            accessibilityLabel={`Week ${plan.currentWeek} of ${plan.totalWeeks}`}
+            accessibilityLabel={`Week ${currentWeek?.weekNumber ?? 1} of ${weeks.length}`}
           >
-            <GoalRing progress={planProgress} size={26} />
+            <GoalRing progress={planProgressValue} size={26} />
             <Text style={styles.headerTitle}>
-              Week {plan.currentWeek}/{plan.totalWeeks}
+              Week {currentWeek?.weekNumber ?? 1}/{weeks.length}
             </Text>
           </Pressable>
 
@@ -221,9 +228,11 @@ export default function TodayScreen() {
           <InsightCarousel insights={insights} />
         </View>
 
-        <View style={styles.section}>
-          <WeekOverview week={currentWeek} />
-        </View>
+        {currentWeek ? (
+          <View style={styles.section}>
+            <WeekOverview week={currentWeek} />
+          </View>
+        ) : null}
       </AnimatedScrollView>
 
       <ConflictSheet

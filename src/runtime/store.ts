@@ -1,48 +1,50 @@
-import type {
-  Commitment,
-  Digest,
-  Insight,
-  Plan,
-  Session,
-  User,
-} from '@/domain/contract'
+import type { Digest, Insight } from '@/domain/contract'
+import { adaptCalendar } from '@/integration/calendarAdapter'
+import { buildDemoSeed } from '@/integration/demoScenario'
+import type { BackendCalendar } from '@/integration/wire'
 import { createPlanStore } from '@/plan/store'
 import { createResolver } from '@/resolve/client'
 
-import calendarJson from '../../mock/calendar.json'
+import backendCalendar from '@/integration/__fixtures__/backendCalendar.json'
 import digestsJson from '../../mock/digests.json'
 import insightsJson from '../../mock/insights.json'
-import planJson from '../../mock/plan.json'
-import userJson from '../../mock/user.json'
 
 /**
- * App wiring. Seeds the plan store from the mock fixtures and constructs the
- * resolver.
+ * App wiring — the only place static seed data is read.
  *
- * `baseUrl` is null for the hackathon, which puts the resolver in fixture-only
- * mode. Point it at the backend when it exists — nothing else changes.
+ * The plan comes from the backend's own calendar fixture, adapted to the app
+ * contract and overlaid with the demo conflicts. Everything the UI renders
+ * afterwards reads from the zustand store, so state changes propagate.
+ *
+ * `baseUrl` is null for now, which puts the resolver in fixture-only mode
+ * against `mock/conflicts.json`. Point it at the backend once `POST /resolve`
+ * exists; nothing else changes.
+ *
+ * NOTE: `__fixtures__/backendCalendar.json` is a copy of
+ * `backend/fixtures/calendar.json`. After the repo restructure this should
+ * import the backend's copy directly so the two cannot drift.
  */
 
-export const user = userJson as User
-export const plan = planJson as unknown as Plan
-export const commitments = (calendarJson as unknown as { commitments: Commitment[] })
-  .commitments
+const adapted = adaptCalendar(backendCalendar as BackendCalendar)
+const seed = buildDemoSeed(adapted)
+
+export const goal = seed.goal
+export const preferences = seed.preferences
+export const raceSessionId = adapted.raceSessionId
+
+/** Athlete identity. No auth in scope, so this is the single hardcoded user. */
+export const user = { firstName: 'Luca' } as const
+
 export const digests = (digestsJson as unknown as { digests: Digest[] }).digests
 export const insights = (insightsJson as unknown as { insights: Insight[] }).insights
 
-const sessions: Session[] = plan.sessions
-
 export const usePlanStore = createPlanStore({
-  sessions,
-  commitments,
-  goal: user.goal,
-  preferences: user.preferences,
+  sessions: seed.sessions,
+  commitments: seed.commitments,
+  goal: seed.goal,
+  preferences: seed.preferences,
 })
 
 export const resolver = createResolver({
   baseUrl: null,
 })
-
-/** The week the fixture data centres on. */
-export const currentWeek =
-  plan.weeks.find((w) => w.weekNumber === plan.currentWeek) ?? plan.weeks[0]!

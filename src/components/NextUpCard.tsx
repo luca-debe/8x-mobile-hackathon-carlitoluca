@@ -25,8 +25,12 @@ const SESSION_ROLE: Record<Session['sessionType'], string> = {
   INTERVALS: 'Intervals',
   EASY: 'Easy',
   RECOVERY: 'Recovery',
+  STEADY: 'Steady',
+  RACE_PACE: 'Race Pace',
   STRENGTH: 'Strength',
+  MOBILITY: 'Mobility',
   SIMULATION: 'Simulation',
+  RACE: 'Race Day',
   REST: 'Rest',
 }
 

@@ -20,8 +20,12 @@ const SESSION_TYPE_LABEL: Record<Session['sessionType'], string> = {
   INTERVALS: 'interval session',
   EASY: 'easy run',
   RECOVERY: 'recovery run',
+  STEADY: 'steady run',
+  RACE_PACE: 'race-pace run',
   STRENGTH: 'strength session',
+  MOBILITY: 'mobility session',
   SIMULATION: 'simulation',
+  RACE: 'race',
   REST: 'rest',
 }
 

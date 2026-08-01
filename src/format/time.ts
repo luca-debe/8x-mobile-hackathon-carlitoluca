@@ -112,6 +112,13 @@ export function formatClock(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+/** A date-only contract value as a readable day. `"Sunday, 27 Sep 2026"`. */
+export function formatRaceDate(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const date = new Date(y!, (m ?? 1) - 1, d ?? 1)
+  return `${WEEKDAYS_TITLE[date.getDay()]}, ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`
+}
+
 /** The uppercase line above the greeting. `"SATURDAY, 1 AUGUST"`. */
 export function formatDateLine(d: Date): string {
   return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`

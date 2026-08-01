@@ -2,11 +2,11 @@ import type { ResolveRequest, ResolveResponse } from '@/domain/contract'
 import { createResolver, fixtureFor } from './client'
 
 const request: ResolveRequest = {
-  planId: 'plan_hyrox_20wk',
+  planId: 'plan_berlin_marathon',
   disruption: {
     type: 'OVERLAP',
-    sessionId: 'ses_w13_tue_tempo',
-    collidesWith: ['evt_tue_kickoff'],
+    sessionId: 'training-2026-08-04-tempo',
+    collidesWith: ['work-2026-08-04-acme-kickoff'],
   },
   context: { calendar: [], preferences: {} as never },
 }
@@ -14,11 +14,11 @@ const request: ResolveRequest = {
 const liveResponse: ResolveResponse = {
   conflictId: 'cft_live',
   detectedAt: '2026-08-01T09:12:00+02:00',
-  sessionId: 'ses_w13_tue_tempo',
+  sessionId: 'training-2026-08-04-tempo',
   reason: 'OVERLAP',
   doNothing: {
-    projectedTimeSeconds: 5480,
-    deltaSeconds: 128,
+    projectedTimeSeconds: 11955,
+    deltaSeconds: 225,
     confidenceDelta: -0.06,
     skipBudgetRemaining: 2,
   },
@@ -32,28 +32,28 @@ const ok = () =>
 
 describe('fixtureFor', () => {
   it('finds the hero conflict by session id', () => {
-    const fixture = fixtureFor('ses_w13_tue_tempo')
-    expect(fixture?.conflictId).toBe('cft_w13_tempo_kickoff')
+    const fixture = fixtureFor('training-2026-08-04-tempo')
+    expect(fixture?.conflictId).toBe('cft_tempo_acme_kickoff')
   })
 
   it('returns three priced options for the hero conflict', () => {
-    const fixture = fixtureFor('ses_w13_tue_tempo')
+    const fixture = fixtureFor('training-2026-08-04-tempo')
     expect(fixture?.options).toHaveLength(3)
   })
 
   it('marks exactly one option as recommended', () => {
-    const fixture = fixtureFor('ses_w13_tue_tempo')
+    const fixture = fixtureFor('training-2026-08-04-tempo')
     expect(fixture?.options.filter((o) => o.recommended)).toHaveLength(1)
   })
 
   it('finds the dead-end conflict, which offers a revised target and no options', () => {
-    const fixture = fixtureFor('ses_w13_sun_long')
+    const fixture = fixtureFor('training-2026-08-08-long-run')
     expect(fixture?.options).toEqual([])
-    expect(fixture?.revisedTargetSeconds).toBe(5400)
+    expect(fixture?.revisedTargetSeconds).toBe(11820)
   })
 
   it('finds the free-move conflict, whose only option costs nothing', () => {
-    const fixture = fixtureFor('ses_w13_mon_strength')
+    const fixture = fixtureFor('training-2026-08-05-mobility')
     expect(fixture?.options[0]?.deltaSeconds).toBe(0)
   })
 
@@ -79,7 +79,7 @@ describe('createResolver', () => {
     })
     const result = await resolver.resolve(request)
     expect(result.source).toBe('FIXTURE')
-    expect(result.response?.conflictId).toBe('cft_w13_tempo_kickoff')
+    expect(result.response?.conflictId).toBe('cft_tempo_acme_kickoff')
   })
 
   it('falls back to the fixture on a server error rather than surfacing a 500', async () => {
@@ -89,7 +89,7 @@ describe('createResolver', () => {
     })
     const result = await resolver.resolve(request)
     expect(result.source).toBe('FIXTURE')
-    expect(result.response?.conflictId).toBe('cft_w13_tempo_kickoff')
+    expect(result.response?.conflictId).toBe('cft_tempo_acme_kickoff')
   })
 
   it('falls back to the fixture when the backend returns unparseable JSON', async () => {

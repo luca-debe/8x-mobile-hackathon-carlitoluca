@@ -13,14 +13,21 @@ const session = (goalContribution: number): Session =>
 
 describe('sessionStake', () => {
   it('scales with the session share of remaining goal progress', () => {
-    expect(sessionStake(session(0.07))).toBe(126)
-    expect(sessionStake(session(0.09))).toBe(162)
+    expect(sessionStake(session(0.0416))).toBe(225)
+    expect(sessionStake(session(0.0482))).toBe(260)
   })
 
+  // The recorded resolver response prices dropping the Tuesday tempo at 225s.
+  // The local heuristic drives the live drag preview, so if the two drift the
+  // number moves when the user lets go — which reads as a bug.
   it('stays close to the hero fixture cost for the tempo run', () => {
-    // The recorded resolver response prices dropping the tempo at 128s.
-    // The local heuristic must land near it or the drag preview will lie.
-    expect(Math.abs(sessionStake(session(0.07)) - 128)).toBeLessThanOrEqual(5)
+    expect(Math.abs(sessionStake(session(0.0416)) - 225)).toBeLessThanOrEqual(5)
+  })
+
+  // A marathon has far more time on the table than the 1:29 HYROX this was
+  // originally calibrated for. Guards against silently reverting the change.
+  it('prices a whole plan of missed training as a realistic blow-out', () => {
+    expect(sessionStake(session(1))).toBe(5400)
   })
 
   it('costs nothing for a session that contributes nothing', () => {
@@ -30,58 +37,58 @@ describe('sessionStake', () => {
 
 describe('skipCost', () => {
   it('is the full stake of the session', () => {
-    expect(skipCost(session(0.08))).toBe(Math.round(0.08 * TOTAL_STAKE_SECONDS))
+    expect(skipCost(session(0.0482))).toBe(Math.round(0.0482 * TOTAL_STAKE_SECONDS))
   })
 })
 
 describe('estimateDelta', () => {
   it('costs nothing for a valid slot', () => {
-    expect(estimateDelta(session(0.07), { valid: true, violations: [] })).toBe(0)
+    expect(estimateDelta(session(0.0416), { valid: true, violations: [] })).toBe(0)
   })
 
   it('charges the full stake when the session cannot happen at all', () => {
-    const delta = estimateDelta(session(0.07), {
+    const delta = estimateDelta(session(0.0416), {
       valid: false,
       violations: ['OVERLAPS_COMMITMENT'],
     })
-    expect(delta).toBe(126)
+    expect(delta).toBe(225)
   })
 
   it('charges a partial cost when the session happens but under-recovered', () => {
-    const delta = estimateDelta(session(0.07), {
+    const delta = estimateDelta(session(0.0416), {
       valid: false,
       violations: ['INSUFFICIENT_RECOVERY'],
     })
-    expect(delta).toBe(44)
-    expect(delta).toBeLessThan(sessionStake(session(0.07)))
+    expect(delta).toBe(79)
+    expect(delta).toBeLessThan(sessionStake(session(0.0416)))
   })
 
   it('charges half the stake for a session cut below its minimum duration', () => {
     expect(
-      estimateDelta(session(0.08), { valid: false, violations: ['BELOW_MIN_DURATION'] }),
-    ).toBe(72)
+      estimateDelta(session(0.0482), { valid: false, violations: ['BELOW_MIN_DURATION'] }),
+    ).toBe(130)
   })
 
   it('takes the worst violation rather than compounding them', () => {
-    const both = estimateDelta(session(0.07), {
+    const both = estimateDelta(session(0.0416), {
       valid: false,
       violations: ['INSUFFICIENT_RECOVERY', 'OVERLAPS_COMMITMENT'],
     })
-    expect(both).toBe(126)
+    expect(both).toBe(225)
   })
 })
 
 describe('projectionStatus', () => {
-  const TARGET = 5340
+  const TARGET = 11700
 
   it.each([
-    [5300, 'ON_TRACK'],
-    [5340, 'ON_TRACK'],
-    [5341, 'COMPROMISE'],
-    [5400, 'COMPROMISE'],
-    [5401, 'AT_RISK'],
-    [5480, 'AT_RISK'],
-  ])('%i against a 5340 target is %s', (projected, expected) => {
+    [11650, 'ON_TRACK'],
+    [11700, 'ON_TRACK'],
+    [11701, 'COMPROMISE'],
+    [11760, 'COMPROMISE'],
+    [11761, 'AT_RISK'],
+    [11955, 'AT_RISK'],
+  ])('%i against a 3:15:00 target is %s', (projected, expected) => {
     expect(projectionStatus(projected, TARGET)).toBe(expected)
   })
 

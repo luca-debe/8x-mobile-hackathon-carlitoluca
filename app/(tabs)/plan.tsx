@@ -1,16 +1,17 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { PlanPhase } from '@/domain/contract'
 import { GoalRing } from '@/components/GoalRing'
 import { color, radius, space } from '@/design/tokens'
 import { type } from '@/design/typography'
-import { formatGoalTime } from '@/format/time'
+import { formatGoalTime, formatRaceDate } from '@/format/time'
+import { currentWeekOf, daysToRace, deriveWeeks } from '@/plan/derive'
 import {
   type ProjectionStatus,
   projectionStatus,
 } from '@/plan/projection'
-import { plan, usePlanStore } from '@/runtime/store'
+import { usePlanStore } from '@/runtime/store'
 import { now as clockNow } from '@/runtime/clock'
 
 const STATUS_TINT: Record<ProjectionStatus, string> = {
@@ -30,11 +31,15 @@ const PHASE_TINT: Record<PlanPhase, string> = {
 export default function PlanScreen() {
   const insets = useSafeAreaInsets()
   const goal = usePlanStore((s) => s.goal)
-  const now = clockNow()
+  const sessions = usePlanStore((s) => s.sessions)
+  const now = useMemo(() => clockNow(), [])
 
-  const daysToRace = Math.ceil(
-    (new Date(goal.raceDate).getTime() - now.getTime()) / 86_400_000,
+  const weeks = useMemo(
+    () => deriveWeeks(sessions, goal.raceDate),
+    [sessions, goal.raceDate],
   )
+  const currentWeek = useMemo(() => currentWeekOf(weeks, now), [weeks, now])
+  const remainingDays = daysToRace(goal.raceDate, now)
   const behind = goal.currentProjectedTimeSeconds - goal.targetTimeSeconds
   const status = projectionStatus(
     goal.currentProjectedTimeSeconds,
@@ -52,10 +57,8 @@ export default function PlanScreen() {
     >
       <View style={styles.hero}>
         <Text style={styles.eyebrow}>{goal.raceName.toUpperCase()}</Text>
-        <Text style={styles.days}>{daysToRace} days</Text>
-        <Text style={styles.raceDate}>
-          {new Date(goal.raceDate).toDateString()}
-        </Text>
+        <Text style={styles.days}>{remainingDays} days</Text>
+        <Text style={styles.raceDate}>{formatRaceDate(goal.raceDate)}</Text>
       </View>
 
       <View style={styles.targetCard}>
@@ -87,8 +90,8 @@ export default function PlanScreen() {
 
       <View style={styles.section}>
         <Text style={styles.eyebrow}>PERIODIZATION</Text>
-        {plan.weeks.map((week) => {
-          const isCurrent = week.weekNumber === plan.currentWeek
+        {weeks.map((week) => {
+          const isCurrent = week.weekNumber === currentWeek?.weekNumber
           return (
             <View
               key={week.weekNumber}
@@ -115,8 +118,7 @@ export default function PlanScreen() {
           )
         })}
         <Text style={styles.footnote}>
-          Weeks 14 to 20 are stubbed in the fixture. Real plan generation is
-          backend work.
+          Derived from the training block in the backend calendar.
         </Text>
       </View>
     </ScrollView>

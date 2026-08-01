@@ -15,12 +15,19 @@ import type { SlotEvaluation, SlotViolation } from './constraints'
  */
 
 /**
- * Total goal-time seconds at stake across the whole remaining plan.
+ * Total goal-time seconds at stake across the whole remaining plan — what the
+ * race would cost you if you did none of the remaining training.
  *
- * Calibrated against the hero fixture: the tempo run carries a
- * `goalContribution` of 0.07 and dropping it costs 128s, implying ~1800.
+ * Calibrated for the Berlin Marathon plan (3:15:00 target, 29 sessions,
+ * total training load 1972). 90 minutes puts an untrained finish around 4:45,
+ * which is realistic, and prices a single 20km long run (4.8% of the plan)
+ * at roughly 4:20 — enough to feel like a decision, not so much that the
+ * number stops being believable.
+ *
+ * Was 1800 when the target was a 1:29 HYROX; a marathon has far more time on
+ * the table, so the same fractional contribution has to buy more seconds.
  */
-export const TOTAL_STAKE_SECONDS = 1800
+export const TOTAL_STAKE_SECONDS = 5400
 
 /** Fraction of a session's stake lost for each kind of compromise. */
 const PENALTY: Record<SlotViolation, number> = {

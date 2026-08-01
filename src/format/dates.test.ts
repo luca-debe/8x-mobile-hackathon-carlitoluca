@@ -1,4 +1,4 @@
-import { dayIndexOf, mondayFirstIndex, sameDay, weekOf } from './dates'
+import { dayIndexOf, mondayFirstIndex, parseIsoDate, sameDay, weekOf } from './dates'
 
 describe('sameDay', () => {
   it('ignores the time component', () => {
@@ -68,5 +68,21 @@ describe('dayIndexOf', () => {
 
   it('returns -1 for a day outside the week', () => {
     expect(dayIndexOf(days, new Date('2026-08-09T09:00:00+02:00'))).toBe(-1)
+  })
+})
+
+describe('parseIsoDate', () => {
+  it('parses a date-only string as local midnight, not UTC', () => {
+    const d = parseIsoDate('2026-09-27')
+    expect(d.getFullYear()).toBe(2026)
+    expect(d.getMonth()).toBe(8) // September
+    expect(d.getDate()).toBe(27)
+    expect(d.getHours()).toBe(0)
+  })
+
+  // new Date('2026-09-27') is UTC midnight — the previous calendar day in any
+  // negative-offset timezone. Date-only contract values mean a day, not an instant.
+  it('lands on the same calendar day the string names', () => {
+    expect(sameDay(parseIsoDate('2026-01-01'), new Date(2026, 0, 1, 12))).toBe(true)
   })
 })

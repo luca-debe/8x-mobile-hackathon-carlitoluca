@@ -29,8 +29,13 @@ export type SessionType =
   | 'INTERVALS'
   | 'EASY'
   | 'RECOVERY'
+  | 'STEADY'
+  | 'RACE_PACE'
   | 'STRENGTH'
+  | 'MOBILITY'
   | 'SIMULATION'
+  /** The race itself. Never movable — see `Preferences.pinnedSessionIds`. */
+  | 'RACE'
   | 'REST'
 
 export type SessionStatus =
