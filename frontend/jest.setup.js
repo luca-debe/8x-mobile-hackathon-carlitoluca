@@ -52,6 +52,14 @@ jest.mock('expo-audio', () => {
     createAudioPlayer: jest.fn(() => player),
     useAudioPlayer: jest.fn(() => player),
     useAudioRecorder: jest.fn(() => recorder),
+    // Metering drives the orb. Tests assert the loop, not the level, so a
+    // silent meter is the right default here — `normaliseMeter` is covered
+    // directly in `voice/useVoiceInput.test.ts`.
+    useAudioRecorderState: jest.fn(() => ({
+      isRecording: false,
+      durationMillis: 0,
+      metering: undefined,
+    })),
     setAudioModeAsync: jest.fn(() => Promise.resolve()),
     setIsAudioActiveAsync: jest.fn(() => Promise.resolve()),
     requestRecordingPermissionsAsync: jest.fn(() =>

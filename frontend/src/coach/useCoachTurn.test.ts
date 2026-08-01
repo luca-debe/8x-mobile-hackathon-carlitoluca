@@ -14,6 +14,7 @@ function fakeVoiceInput(overrides: Partial<VoiceInput> = {}): VoiceInput {
     failure: null,
     permissionDenied: false,
     canRecord: true,
+    level: 0,
     start: jest.fn(async () => true),
     stop: jest.fn(async () => 'my knee felt off on the tempo'),
     reset: jest.fn(),

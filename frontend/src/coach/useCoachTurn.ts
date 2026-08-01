@@ -3,6 +3,7 @@ import type { CoachOutcome } from '@shared/coach'
 import { formatIsoDate } from '@/format/dates'
 import { now as clockNow } from '@/runtime/clock'
 import { useVoiceInput, type VoiceInput } from '@/voice/useVoiceInput'
+import type { VoiceFailure } from '@/voice/elevenlabs'
 import type { VoiceClient } from '@/voice/elevenlabs'
 import type { CoachDegradedReason, CoachResult } from './client'
 
@@ -51,6 +52,15 @@ export interface CoachTurn {
   degradedReason: CoachDegradedReason | null
   /** False when the microphone is unavailable — the typed path still works. */
   canListen: boolean
+  /** Microphone level, 0..1, while LISTENING. Zero otherwise. */
+  level: number
+  /**
+   * Why the ear failed, when it did. Distinct from `failure`, which says which
+   * HALF broke: this says whether the key is missing, the request was refused,
+   * or the athlete tapped the mic and said nothing. A demo with a bad key and a
+   * demo with a silent room look identical without it.
+   */
+  voiceFailure: VoiceFailure | null
   /** True after the OS refused the microphone. */
   permissionDenied: boolean
   /** Open the microphone. */
@@ -171,6 +181,8 @@ export function useCoachTurn({
     failure,
     degradedReason,
     canListen: voice.canRecord,
+    level: voice.level,
+    voiceFailure: voice.failure,
     permissionDenied: voice.permissionDenied,
     listen,
     finish,

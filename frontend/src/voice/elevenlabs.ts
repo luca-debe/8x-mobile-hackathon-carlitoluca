@@ -93,6 +93,13 @@ export interface VoiceClientConfig extends Partial<VoiceConfig> {
  */
 const OUTPUT_FORMAT = 'mp3_44100_128'
 
+/**
+ * `blob:` and `data:` URLs are in-memory handles a browser recorder produces;
+ * `file://` is a real path only the native runtime can stream.
+ */
+export const isObjectUrl = (uri: string): boolean =>
+  uri.startsWith('blob:') || uri.startsWith('data:')
+
 const unavailable = (
   reason: VoiceFailure,
   detail: string | null = null,
@@ -179,13 +186,30 @@ export function createVoiceClient(overrides: VoiceClientConfig = {}) {
         : `${config.baseUrl}/v1/speech-to-text`
 
     const form = newFormData()
-    // React Native's FormData takes this shape and streams the file off disk.
-    // The cast is the documented RN idiom; the DOM type wants a Blob.
-    form.append('file', {
-      uri: audio.uri,
-      name: audio.name,
-      type: audio.mimeType,
-    } as unknown as Blob)
+
+    // Two runtimes, two file parts. On a device the recorder leaves a `file://`
+    // path and React Native's FormData streams it off disk from `{uri, name,
+    // type}` — the documented idiom, hence the cast past the DOM's Blob type.
+    // In a browser the recorder leaves a `blob:` object URL, and appending that
+    // object would post the string "[object Object]"; there the blob has to be
+    // read back and appended for real.
+    if (isObjectUrl(audio.uri)) {
+      let blob: Blob
+      try {
+        blob = await (await doFetch(audio.uri)).blob()
+      } catch (error) {
+        return unavailable('EMPTY_INPUT', `could not read recording: ${error}`)
+      }
+      if (blob.size === 0) return unavailable('EMPTY_INPUT', 'recording was empty')
+      form.append('file', blob, audio.name)
+    } else {
+      form.append('file', {
+        uri: audio.uri,
+        name: audio.name,
+        type: audio.mimeType,
+      } as unknown as Blob)
+    }
+
     form.append('model_id', config.sttModelId)
 
     let res: Response

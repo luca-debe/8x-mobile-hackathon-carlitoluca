@@ -38,6 +38,12 @@ import { absoluteFill, color, radius } from '@/design/tokens'
 interface Props {
   size: number
   state: CoachTurnState
+  /**
+   * Microphone level, 0..1. While LISTENING the body follows this instead of
+   * the idle breath, which is what makes the orb read as hearing a person
+   * rather than playing an animation at them.
+   */
+  level?: number
   /** Adds the ambient outer glow. Off for the small floating instance. */
   glow?: boolean
 }
@@ -45,7 +51,7 @@ interface Props {
 const RING_COUNT = 3
 const RING_CYCLE = 2200
 
-export function VoiceOrb({ size, state, glow = true }: Props) {
+export function VoiceOrb({ size, state, level = 0, glow = true }: Props) {
   const reducedMotion = useReducedMotion()
   const listening = state === 'LISTENING'
   const working = state === 'TRANSCRIBING' || state === 'THINKING'
@@ -85,14 +91,28 @@ export function VoiceOrb({ size, state, glow = true }: Props) {
     }
   }, [reducedMotion, settle, state])
 
+  /**
+   * The meter arrives in steps every 80ms. Springing to each one turns a
+   * staircase into a voice; reading it raw makes the orb stutter.
+   */
+  const voice = useSharedValue(0)
+  useEffect(() => {
+    voice.value = reducedMotion
+      ? 0
+      : withSpring(listening ? Math.max(0, Math.min(1, level)) : 0, spring.snappy)
+  }, [level, listening, reducedMotion, voice])
+
   const sphereStyle = useAnimatedStyle(() => {
-    const depth = listening ? 0.09 : 0.03
-    return { transform: [{ scale: settle.value * (1 + breath.value * depth) }] }
+    // Listening hands the body over to the microphone; the idle breath keeps a
+    // small share so a silent room still looks alive rather than frozen.
+    const drive = listening ? voice.value * 0.16 + breath.value * 0.03 : breath.value * 0.03
+    return { transform: [{ scale: settle.value * (1 + drive) }] }
   })
 
   const glowStyle = useAnimatedStyle(() => ({
-    opacity: (listening ? 0.5 : 0.28) + breath.value * 0.22,
-    transform: [{ scale: 1 + breath.value * (listening ? 0.12 : 0.05) }],
+    opacity:
+      (listening ? 0.42 : 0.28) + breath.value * 0.16 + voice.value * 0.3,
+    transform: [{ scale: 1 + breath.value * 0.05 + voice.value * 0.16 }],
   }))
 
   return (

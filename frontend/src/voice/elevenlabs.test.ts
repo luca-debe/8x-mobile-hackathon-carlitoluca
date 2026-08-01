@@ -175,6 +175,56 @@ describe('transcribe', () => {
     })
   })
 
+  it('reads a browser recording back into a real blob before uploading it', async () => {
+    // On web the recorder hands back a `blob:` object URL. Appending the
+    // `{uri, name, type}` object there posts the string "[object Object]" and
+    // ElevenLabs answers 400, so the blob has to be fetched and appended.
+    const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
+    const forms: RecordingFormData[] = []
+    const fetchImpl = jest.fn(async (input: unknown) =>
+      typeof input === 'string' && input.startsWith('blob:')
+        ? new Response(blob)
+        : transcriptResponse({ text: 'heard in a browser' }),
+    )
+
+    const client = createVoiceClient(
+      direct({
+        fetchImpl: fetchImpl as never,
+        formDataImpl: () => {
+          const form = new RecordingFormData()
+          forms.push(form)
+          return form as unknown as FormData
+        },
+      }),
+    )
+
+    const result = await client.transcribe({
+      uri: 'blob:http://localhost/9f6b',
+      name: 'feedback.webm',
+      mimeType: 'audio/webm',
+    })
+
+    expect(result).toMatchObject({ status: 'OK', text: 'heard in a browser' })
+    expect(forms[0]?.get('file')).toBeInstanceOf(Blob)
+  })
+
+  it('reports an empty browser recording as nothing said, not a bad payload', async () => {
+    const fetchImpl = jest.fn(async (input: unknown) =>
+      typeof input === 'string' && input.startsWith('blob:')
+        ? new Response(new Blob([]))
+        : transcriptResponse({ text: 'unreachable' }),
+    )
+    const client = createVoiceClient(direct({ fetchImpl: fetchImpl as never }))
+
+    const result = await client.transcribe({
+      uri: 'blob:http://localhost/empty',
+      name: 'feedback.webm',
+      mimeType: 'audio/webm',
+    })
+
+    expect(result).toMatchObject({ status: 'UNAVAILABLE', reason: 'EMPTY_INPUT' })
+  })
+
   it('leaves Content-Type unset so the runtime can add the multipart boundary', async () => {
     const fetchImpl = jest.fn(async () => transcriptResponse({ text: 'ok' }))
     await createVoiceClient(direct({ fetchImpl: fetchImpl as never })).transcribe(recording)

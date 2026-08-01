@@ -127,7 +127,29 @@ export function headlineFor(turn: CoachTurn, applied = false): string {
   }
 }
 
+/**
+ * Why it broke, specifically.
+ *
+ * "I did not catch that" for every ear failure is the kind of copy that costs
+ * an hour of debugging: a missing key, a refused key and a silent room all read
+ * the same. The transcription reason takes precedence over the generic line
+ * when there is one, because it is the one that tells you what to do next.
+ */
 export function failureCopy(turn: CoachTurn): string {
+  switch (turn.voiceFailure) {
+    case 'NOT_CONFIGURED':
+      return 'No speech-to-text configured. Set EXPO_PUBLIC_ELEVENLABS_API_KEY in .env.local and restart Expo.'
+    case 'EMPTY_INPUT':
+      return 'I did not hear anything. Say it again, or type it.'
+    case 'NETWORK_ERROR':
+      return 'I could not reach ElevenLabs. Check the connection and try again.'
+    case 'BAD_STATUS':
+      return 'ElevenLabs refused that request. The key is probably wrong or out of credit.'
+    case 'BAD_PAYLOAD':
+      return 'ElevenLabs sent back something I could not read.'
+    default:
+      break
+  }
   return turn.failure === 'NOT_UNDERSTOOD'
     ? 'I did not catch that. Say it again, or type it.'
     : 'I could not reach the planner. Try again in a moment.'

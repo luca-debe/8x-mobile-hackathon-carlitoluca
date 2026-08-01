@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { VoiceInput, VoiceInputState } from './useVoiceInput'
 
 /**
@@ -34,7 +34,27 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export function useDemoVoiceInput(): VoiceInput {
   const [state, setState] = useState<VoiceInputState>('IDLE')
   const [transcript, setTranscript] = useState<string | null>(null)
+  const [level, setLevel] = useState(0)
   const turnRef = useRef(0)
+
+  /**
+   * A stand-in level, so the orb still moves while the stand-in "listens".
+   * Two detuned sines rather than random noise: speech rises and falls in
+   * phrases, and a jitter that never settles reads as a broken meter.
+   */
+  useEffect(() => {
+    if (state !== 'RECORDING') {
+      setLevel(0)
+      return
+    }
+    const started = Date.now()
+    const timer = setInterval(() => {
+      const t = (Date.now() - started) / 1000
+      const wave = Math.sin(t * 7.3) * 0.32 + Math.sin(t * 2.9) * 0.26
+      setLevel(Math.max(0.08, Math.min(1, 0.45 + wave)))
+    }, 80)
+    return () => clearInterval(timer)
+  }, [state])
 
   const start = useCallback(async () => {
     setTranscript(null)
@@ -65,6 +85,7 @@ export function useDemoVoiceInput(): VoiceInput {
     failure: null,
     permissionDenied: false,
     canRecord: true,
+    level,
     start,
     stop,
     reset,

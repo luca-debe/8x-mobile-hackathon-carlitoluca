@@ -4,6 +4,7 @@ import {
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
   useAudioRecorder,
+  useAudioRecorderState,
 } from 'expo-audio'
 import { createVoiceClient, type VoiceClient, type VoiceFailure } from './elevenlabs'
 
@@ -35,11 +36,18 @@ export interface VoiceInput {
   state: VoiceInputState
   /** The transcribed words. Null until a transcription succeeds. */
   transcript: string | null
-  failure: VoiceFailure | null
   /** True when the microphone permission was refused, so the UI can say so. */
   permissionDenied: boolean
   /** False when nothing is configured — hide the mic entirely. */
   canRecord: boolean
+  /**
+   * How loud the microphone is hearing, 0..1, updated while RECORDING.
+   * Zero in every other state. The orb reads it, which is the difference
+   * between an animation that plays and one that is actually listening.
+   */
+  level: number
+  /** Set when the last attempt failed, so the UI can say which half broke. */
+  failure: VoiceFailure | null
   /**
    * Opens the microphone. Resolves false when it did not open — refused
    * permission, or voice not configured — so a caller driving a larger state
@@ -63,7 +71,14 @@ export function useVoiceInput({ client }: VoiceInputOptions = {}): VoiceInput {
   const [permissionDenied, setPermissionDenied] = useState(false)
 
   const voice = useMemo(() => client ?? createVoiceClient(), [client])
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY)
+
+  // Metering is off in the preset. It costs nothing and it is the only way the
+  // orb can react to a voice rather than to a timer.
+  const recorder = useAudioRecorder({
+    ...RecordingPresets.HIGH_QUALITY,
+    isMeteringEnabled: true,
+  })
+  const recorderState = useAudioRecorderState(recorder, METER_INTERVAL_MS)
 
   /**
    * `state` is read inside callbacks that a press handler fires twice in quick
@@ -147,14 +162,33 @@ export function useVoiceInput({ client }: VoiceInputOptions = {}): VoiceInput {
     return result.text
   }, [advance, recorder, voice])
 
+  const level =
+    state === 'RECORDING' ? normaliseMeter(recorderState.metering) : 0
+
   return {
     state,
     transcript,
     failure,
     permissionDenied,
     canRecord,
+    level,
     start,
     stop,
     reset,
   }
+}
+
+/** Fast enough to track speech, slow enough not to thrash React. */
+const METER_INTERVAL_MS = 80
+
+/**
+ * Metering arrives in dBFS: 0 is clipping and anything under about -50 is a
+ * quiet room. Mapping that window onto 0..1 keeps ordinary speech in the top
+ * two-thirds, where a viewer can actually see the difference; a linear map of
+ * the full -160..0 range would leave a talking human barely off the floor.
+ */
+export function normaliseMeter(metering: number | undefined): number {
+  if (metering === undefined || Number.isNaN(metering)) return 0
+  const FLOOR = -50
+  return Math.max(0, Math.min(1, (metering - FLOOR) / -FLOOR))
 }

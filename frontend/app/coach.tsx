@@ -128,7 +128,15 @@ export default function CoachScreen() {
       <Backdrop />
 
       <View style={[styles.header, { paddingTop: insets.top + space.sm }]}>
-        <Text style={styles.eyebrow}>COACH</Text>
+        <View style={styles.headerLeft}>
+          <Text style={styles.eyebrow}>COACH</Text>
+          {/* Which ear is in use. Without this a scripted answer and a real one
+              are indistinguishable, which is exactly the thing you need to know
+              when you are checking whether the key works. */}
+          <Text style={voiceConfigured ? styles.earLive : styles.earDemo}>
+            {voiceConfigured ? 'LIVE MIC' : 'DEMO VOICE'}
+          </Text>
+        </View>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -157,7 +165,7 @@ export default function CoachScreen() {
             accessibilityState={{ busy }}
             style={styles.orbSlot}
           >
-            <VoiceOrb size={ORB} state={turn.state} />
+            <VoiceOrb size={ORB} state={turn.state} level={turn.level} />
           </Pressable>
 
           <Animated.View
@@ -292,7 +300,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.gutter,
     paddingBottom: space.sm,
   },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   eyebrow: { ...type.caption, color: color.text.secondary },
+  earLive: {
+    ...type.micro,
+    color: color.accent.goal,
+    backgroundColor: alpha(color.accent.goal, 0.12),
+    borderRadius: radius.tag,
+    paddingHorizontal: space.xs,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
+  earDemo: {
+    ...type.micro,
+    color: color.text.tertiary,
+    backgroundColor: alpha(color.text.primary, 0.06),
+    borderRadius: radius.tag,
+    paddingHorizontal: space.xs,
+    paddingVertical: 2,
+    overflow: 'hidden',
+  },
   iconButton: {
     width: layout.minTapTarget,
     height: layout.minTapTarget,
