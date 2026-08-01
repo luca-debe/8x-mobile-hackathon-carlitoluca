@@ -15,7 +15,7 @@ import { absoluteFill, color } from '@/design/tokens'
  */
 export function Backdrop() {
   return (
-    <View style={styles.root} pointerEvents="none">
+    <View style={styles.root}>
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id="voltWash" cx="86%" cy="2%" r="78%">
@@ -35,5 +35,5 @@ export function Backdrop() {
 }
 
 const styles = StyleSheet.create({
-  root: { ...absoluteFill, backgroundColor: color.bg.base },
+  root: { ...absoluteFill, backgroundColor: color.bg.base, pointerEvents: 'none' },
 })

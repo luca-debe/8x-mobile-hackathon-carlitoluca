@@ -139,10 +139,7 @@ export const layout = {
  */
 export const shadow = {
   lifted: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 12 },
+    boxShadow: '0 12px 28px rgba(0,0,0,0.5)',
     elevation: 12,
   },
 } as const

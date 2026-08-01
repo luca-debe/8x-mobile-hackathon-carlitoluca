@@ -29,7 +29,6 @@ export function Toast({ toast, onUndo, onDismiss, bottomOffset }: Props) {
       entering={FadeInDown.springify()}
       exiting={FadeOutDown}
       style={[styles.wrap, { bottom: bottomOffset }]}
-      pointerEvents="box-none"
     >
       <View style={styles.toast} accessibilityRole="alert">
         <Text style={styles.message} numberOfLines={2}>
@@ -50,6 +49,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: space.gutter,
     right: space.gutter,
+    /* The strip spans the screen; only the toast itself takes taps. */
+    pointerEvents: 'box-none',
   },
   toast: {
     flexDirection: 'row',

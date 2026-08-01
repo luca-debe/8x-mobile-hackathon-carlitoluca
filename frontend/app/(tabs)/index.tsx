@@ -177,7 +177,7 @@ export default function TodayScreen() {
           the ambient wash reads through it, opaque once content is passing
           underneath. */}
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-        <Animated.View style={[styles.headerFill, headerFillStyle]} pointerEvents="none" />
+        <Animated.View style={[styles.headerFill, headerFillStyle]} />
 
         <View style={styles.headerRow}>
           <Pressable
@@ -190,7 +190,7 @@ export default function TodayScreen() {
             </View>
           </Pressable>
 
-          <Animated.View style={[styles.headerTitle, headerTitleStyle]} pointerEvents="none">
+          <Animated.View style={[styles.headerTitle, headerTitleStyle]}>
             <Text style={styles.headerRace} numberOfLines={1}>
               {goal.raceName.toUpperCase()}
             </Text>
@@ -351,6 +351,7 @@ const styles = StyleSheet.create({
   headerFill: {
     ...absoluteFill,
     backgroundColor: color.bg.base,
+    pointerEvents: 'none',
   },
   headerRow: {
     flexDirection: 'row',
@@ -381,7 +382,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: color.accent.goal,
   },
-  headerTitle: { flex: 1, alignItems: 'center', gap: 1 },
+  headerTitle: { flex: 1, alignItems: 'center', gap: 1, pointerEvents: 'none' },
   headerRace: { ...type.caption, color: color.text.secondary, fontSize: 10 },
   headerWeek: { ...type.micro, color: color.text.tertiary, fontSize: 9 },
   iconButton: {

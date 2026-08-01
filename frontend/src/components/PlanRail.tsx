@@ -42,7 +42,7 @@ export function PlanRail({ progress }: Props) {
   }))
 
   return (
-    <View style={styles.track} pointerEvents="none">
+    <View style={styles.track}>
       <Animated.View style={[styles.fill, fillStyle]}>
         {/* The head of the fill is where "now" is. Brighter than the rest of
             the bar so the eye lands on the position, not the length. */}
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: alpha(color.text.primary, 0.07),
     overflow: 'hidden',
+    pointerEvents: 'none',
   },
   fill: {
     height: 2,
