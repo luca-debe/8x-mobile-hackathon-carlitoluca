@@ -1,0 +1,182 @@
+{
+  "_comment": "Recorded POST /resolve exchanges. This file IS the contract fixture — the frontend renders straight from `response`, the backend must produce this shape. Types in ./contract.ts.",
+  "exchanges": [
+    {
+      "_scenario": "HERO DEMO — Tuesday tempo collides with a work kickoff. Three priced options, one recommended.",
+      "request": {
+        "planId": "plan_hyrox_20wk",
+        "disruption": {
+          "type": "OVERLAP",
+          "sessionId": "ses_w13_tue_tempo",
+          "collidesWith": ["evt_tue_kickoff"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — see calendar.json>",
+          "preferences": "<Preferences — see user.json>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_w13_tempo_kickoff",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "ses_w13_tue_tempo",
+        "reason": "OVERLAP",
+        "doNothing": {
+          "projectedTimeSeconds": 5480,
+          "deltaSeconds": 128,
+          "confidenceDelta": -0.06,
+          "skipBudgetRemaining": 2
+        },
+        "options": [
+          {
+            "id": "opt_wed_am",
+            "rank": 1,
+            "label": "Wed 06:30",
+            "proposedStart": "2026-08-05T06:30:00+02:00",
+            "durationMinutes": 75,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 5368,
+            "deltaSeconds": 16,
+            "tradeoff": "Recovery run moves to Wednesday evening.",
+            "sideEffects": [
+              {
+                "sessionId": "ses_w13_wed_recovery",
+                "effect": "MOVED",
+                "description": "Recovery run 07:00 → 19:30"
+              }
+            ],
+            "recommended": true
+          },
+          {
+            "id": "opt_thu_swap",
+            "rank": 2,
+            "label": "Thu 06:30",
+            "proposedStart": "2026-08-06T06:30:00+02:00",
+            "durationMinutes": 75,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 5372,
+            "deltaSeconds": 20,
+            "tradeoff": "Simulation moves to Saturday morning, before your 17:20 flight.",
+            "sideEffects": [
+              {
+                "sessionId": "ses_w13_thu_sim",
+                "effect": "MOVED",
+                "description": "HYROX simulation Thu 18:00 → Sat 09:00"
+              }
+            ],
+            "recommended": false
+          },
+          {
+            "id": "opt_tue_am",
+            "rank": 3,
+            "label": "Tue 06:30",
+            "proposedStart": "2026-08-04T06:30:00+02:00",
+            "durationMinutes": 75,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 5395,
+            "deltaSeconds": 43,
+            "tradeoff": "Only 11h after Monday's strength session. Threshold quality likely drops.",
+            "sideEffects": [
+              {
+                "sessionId": "ses_w13_mon_strength",
+                "effect": "COMPRESSED_RECOVERY",
+                "description": "11h gap, plan requires 48h between hard sessions"
+              }
+            ],
+            "recommended": false
+          }
+        ],
+        "revisedTargetSeconds": null,
+        "voice": {
+          "script": "Tuesday's tempo run collides with the Acme kickoff at nineteen hundred. Dropping it moves your projection from one twenty-nine twelve to one thirty-one twenty. The best available slot is Wednesday six thirty. That costs sixteen seconds and pushes your recovery run to the evening. Two other options are on screen.",
+          "audioUrl": null,
+          "durationMs": 19400,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    },
+    {
+      "_scenario": "DEAD END — travel weekend, no valid slot exists. Tests the honest no-option path and the revised-target offer.",
+      "request": {
+        "planId": "plan_hyrox_20wk",
+        "disruption": {
+          "type": "TRAVEL",
+          "sessionId": "ses_w13_sun_long",
+          "collidesWith": ["evt_sun_wedding", "evt_sat_flight_muc"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — see calendar.json>",
+          "preferences": "<Preferences — see user.json>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_w13_long_travel",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "ses_w13_sun_long",
+        "reason": "NO_WINDOW",
+        "doNothing": {
+          "projectedTimeSeconds": 5468,
+          "deltaSeconds": 116,
+          "confidenceDelta": -0.09,
+          "skipBudgetRemaining": 1
+        },
+        "options": [],
+        "revisedTargetSeconds": 5400,
+        "voice": {
+          "script": "Sunday's eighteen kilometre long run has no valid slot. You fly Saturday evening and Sunday is the wedding. Moving it earlier breaks the forty-eight hour gap from Friday's strength session. No option preserves one twenty-nine. Based on the remaining seven weeks, one thirty flat is still reachable.",
+          "audioUrl": null,
+          "durationMs": 21800,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    },
+    {
+      "_scenario": "FREE MOVE — a conflict with a genuinely costless resolution. Tests that the UI does not manufacture drama when deltaSeconds is 0.",
+      "request": {
+        "planId": "plan_hyrox_20wk",
+        "disruption": {
+          "type": "OVERLAP",
+          "sessionId": "ses_w13_mon_strength",
+          "collidesWith": ["evt_mon_pipeline"]
+        },
+        "context": {
+          "calendar": "<Commitment[] — see calendar.json>",
+          "preferences": "<Preferences — see user.json>"
+        }
+      },
+      "response": {
+        "conflictId": "cft_w13_strength_pipeline",
+        "detectedAt": "2026-08-01T09:12:00+02:00",
+        "sessionId": "ses_w13_mon_strength",
+        "reason": "OVERLAP",
+        "doNothing": {
+          "projectedTimeSeconds": 5401,
+          "deltaSeconds": 49,
+          "confidenceDelta": -0.02,
+          "skipBudgetRemaining": 2
+        },
+        "options": [
+          {
+            "id": "opt_mon_later",
+            "rank": 1,
+            "label": "Mon 19:30",
+            "proposedStart": "2026-08-03T19:30:00+02:00",
+            "durationMinutes": 45,
+            "fidelity": 1.0,
+            "projectedTimeSeconds": 5352,
+            "deltaSeconds": 0,
+            "tradeoff": "",
+            "sideEffects": [],
+            "recommended": true
+          }
+        ],
+        "revisedTargetSeconds": null,
+        "voice": {
+          "script": "Monday's strength session overlaps the pipeline review. Nineteen thirty is free and costs nothing. Confirm to move it.",
+          "audioUrl": null,
+          "durationMs": 8600,
+          "voiceId": "eleven_labs_placeholder"
+        }
+      }
+    }
+  ]
+}

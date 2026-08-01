@@ -1,0 +1,29 @@
+{
+  "id": "usr_luca",
+  "firstName": "Luca",
+  "avatarUrl": null,
+  "preferences": {
+    "timezone": "Europe/Berlin",
+    "weekday": {
+      "earliestStart": "06:00",
+      "latestEnd": "21:30"
+    },
+    "weekend": {
+      "earliestStart": "07:30",
+      "latestEnd": "19:00"
+    },
+    "maxSessionsPerWeek": 6,
+    "pinnedSessionIds": ["ses_w13_sun_long"],
+    "voiceEnabled": true
+  },
+  "goal": {
+    "id": "goal_hyrox_berlin_2026",
+    "raceType": "HYROX",
+    "raceName": "HYROX Berlin",
+    "raceDate": "2026-09-27",
+    "targetTimeSeconds": 5340,
+    "currentProjectedTimeSeconds": 5352,
+    "confidence": 0.74,
+    "skipBudgetRemaining": 3
+  }
+}

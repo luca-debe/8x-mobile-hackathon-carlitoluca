@@ -1,0 +1,54 @@
+{
+  "_comment": "Bubble row on the Today screen. Mock-fed for the hackathon; later produced by the backend. Unread bubbles render an animated gradient ring.",
+  "digests": [
+    {
+      "id": "dig_2026_08_01_daily",
+      "type": "DAILY_BRIEF",
+      "label": "Today",
+      "read": false,
+      "accentGradient": ["#2DD4BF", "#5B8DEF"],
+      "headline": "Rest day. One conflict next week.",
+      "body": "Nothing scheduled today. Tomorrow is your 16.2km long run at 08:00, 18°C and dry. Tuesday's tempo run collides with the Acme kickoff — three options are ready when you want them.",
+      "createdAt": "2026-08-01T06:00:00+02:00",
+      "voice": {
+        "script": "Rest day. Tomorrow is your sixteen point two kilometre long run at eight, eighteen degrees and dry. One conflict next week: Tuesday's tempo run collides with the Acme kickoff. Three options are ready.",
+        "audioUrl": null,
+        "durationMs": 14200,
+        "voiceId": "eleven_labs_placeholder"
+      }
+    },
+    {
+      "id": "dig_2026_08_01_conflict",
+      "type": "CONFLICT_ALERT",
+      "label": "Conflict",
+      "read": false,
+      "accentGradient": ["#F87171", "#F5A524"],
+      "headline": "Tue tempo → 1:31:20 if dropped",
+      "body": "The Acme kickoff runs 19:00–20:30, over your 10km tempo. Best alternative is Wednesday 06:30 at a cost of 16 seconds. Two skips remain after this one.",
+      "createdAt": "2026-08-01T09:12:00+02:00",
+      "voice": null
+    },
+    {
+      "id": "dig_2026_07_27_weekly",
+      "type": "WEEKLY_REVIEW",
+      "label": "Week 12",
+      "read": true,
+      "accentGradient": ["#A78BFA", "#5B8DEF"],
+      "headline": "5 of 6 done. Projection held.",
+      "body": "22.8km logged against a 39km target with the long run still to come. Thursday's 6x800m came in 4s/km faster than prescribed. Projection unchanged at 1:29:12.",
+      "createdAt": "2026-07-27T07:00:00+02:00",
+      "voice": null
+    },
+    {
+      "id": "dig_2026_08_01_countdown",
+      "type": "RACE_COUNTDOWN",
+      "label": "57 days",
+      "read": true,
+      "accentGradient": ["#4ADE80", "#2DD4BF"],
+      "headline": "57 days to HYROX Berlin",
+      "body": "Two weeks of build remain, then four weeks of peak and two of taper. Your longest session before race day is 22km in week 15.",
+      "createdAt": "2026-08-01T06:00:00+02:00",
+      "voice": null
+    }
+  ]
+}
