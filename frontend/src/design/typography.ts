@@ -17,8 +17,8 @@ export const type = {
   /** The greeting. Largest thing on the screen and the only thing that big. */
   serifHero: {
     fontFamily: font.serif,
-    fontSize: 42,
-    lineHeight: 46,
+    fontSize: 40,
+    lineHeight: 44,
     letterSpacing: -1,
     color: color.text.primary,
   },
@@ -71,7 +71,7 @@ export const type = {
   body: {
     fontFamily: font.sans,
     fontSize: 15,
-    lineHeight: 21,
+    lineHeight: 22,
     letterSpacing: 0,
     color: color.text.primary,
   },
@@ -85,7 +85,7 @@ export const type = {
   subhead: {
     fontFamily: font.sansMedium,
     fontSize: 13,
-    lineHeight: 18,
+    lineHeight: 19,
     letterSpacing: 0,
     color: color.text.secondary,
   },

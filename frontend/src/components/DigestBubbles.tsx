@@ -141,6 +141,9 @@ const styles = StyleSheet.create({
     ...absoluteFill,
     borderRadius: radius.pill,
     overflow: 'hidden',
+    /* Full-chroma rings were the highest-saturation thing above the fold and
+       pulled the eye ahead of the greeting. Same identity, one step back. */
+    opacity: 0.88,
   },
   readRing: {
     ...absoluteFill,

@@ -119,7 +119,7 @@ export const scrim = 'rgba(0,0,0,0.68)'
 export const layout = {
   headerExpanded: 62,
   headerCollapsed: 48,
-  bubbleSize: 56,
+  bubbleSize: 52,
   /** Minimum tap target — story 77. */
   minTapTarget: 44,
   /** Height of one hour in the week grid. */

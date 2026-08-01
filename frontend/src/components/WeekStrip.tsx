@@ -31,9 +31,9 @@ interface Props {
  * from everything else (stories 24, 25) — three states in one row. They are
  * separated by *kind* of mark rather than by shade:
  *
- * - today            — accent ring, accent numeral
+ * - today            — dim accent ring, accent numeral
  * - selected         — solid white disc, ink numeral
- * - today + selected — accent disc with a breathing halo
+ * - today + selected — bright accent ring with a breathing halo
  *
  * Nothing here asks the user to compare two greys.
  */
@@ -86,8 +86,8 @@ export function WeekStrip({ days, today, selected, sessions, onSelect }: Props) 
                 <Text
                   style={[
                     styles.date,
-                    isToday && !isSelected && styles.dateToday,
-                    isSelected && styles.dateOnFill,
+                    isToday && styles.dateToday,
+                    isSelected && !isToday && styles.dateOnFill,
                     !isToday && !isSelected && styles.dateMuted,
                   ]}
                 >
@@ -137,7 +137,7 @@ function TodayHalo() {
   }, [pulse, reducedMotion])
 
   const style = useAnimatedStyle(() => ({
-    opacity: 0.14 + pulse.value * 0.2,
+    opacity: 0.1 + pulse.value * 0.16,
     transform: [{ scale: 1 + pulse.value * 0.18 }],
   }))
 
@@ -182,13 +182,17 @@ const styles = StyleSheet.create({
   },
   discToday: {
     borderWidth: 1.5,
-    borderColor: alpha(color.accent.goal, 0.5),
+    borderColor: alpha(color.accent.goal, 0.4),
   },
   discSelected: {
     backgroundColor: color.text.primary,
   },
+  /* An accent FILL means "act on this". Today is a place, not an action, so
+     it gets the brightest ring on the row and the halo instead. */
   discNow: {
-    backgroundColor: color.accent.goal,
+    borderWidth: 1.5,
+    borderColor: color.accent.goal,
+    backgroundColor: alpha(color.accent.goal, 0.1),
   },
 
   date: { ...type.data, fontSize: 15, letterSpacing: -0.6 },
