@@ -1,4 +1,11 @@
-import { dayIndexOf, mondayFirstIndex, parseIsoDate, sameDay, weekOf } from './dates'
+import {
+  dayIndexOf,
+  formatIsoDate,
+  mondayFirstIndex,
+  parseIsoDate,
+  sameDay,
+  weekOf,
+} from './dates'
 
 describe('sameDay', () => {
   it('ignores the time component', () => {
@@ -84,5 +91,25 @@ describe('parseIsoDate', () => {
   // negative-offset timezone. Date-only contract values mean a day, not an instant.
   it('lands on the same calendar day the string names', () => {
     expect(sameDay(parseIsoDate('2026-01-01'), new Date(2026, 0, 1, 12))).toBe(true)
+  })
+})
+
+describe('formatIsoDate', () => {
+  it('formats a date as YYYY-MM-DD', () => {
+    expect(formatIsoDate(new Date(2026, 7, 1, 9))).toBe('2026-08-01')
+  })
+
+  it('zero-pads single-digit months and days', () => {
+    expect(formatIsoDate(new Date(2026, 0, 5))).toBe('2026-01-05')
+  })
+
+  // toISOString() converts to UTC first, so 00:30 in Berlin formats as the
+  // previous day. CoachRequest.today decides which sessions may be touched.
+  it('uses the local calendar day just after midnight, not the UTC one', () => {
+    expect(formatIsoDate(new Date(2026, 7, 1, 0, 30))).toBe('2026-08-01')
+  })
+
+  it('round-trips through parseIsoDate', () => {
+    expect(formatIsoDate(parseIsoDate('2026-09-27'))).toBe('2026-09-27')
   })
 })

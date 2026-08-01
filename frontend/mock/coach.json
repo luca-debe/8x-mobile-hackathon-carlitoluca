@@ -1,0 +1,60 @@
+{
+  "README": "Recorded POST /coach exchanges. Shape is shared/coach.ts. Mirrors what backend/src/eightx_hackathon/claude_coordinator.py returns as AgentOutcome, so the coach loop is demoable with the backend absent. Matched on a lowercase substring of the athlete's feedback; `default` is the fallback.",
+  "exchanges": [
+    {
+      "match": "knee",
+      "outcome": {
+        "status": "proposal",
+        "changes": [
+          {
+            "trainingEventId": "training-2026-08-04-tempo",
+            "action": "edit",
+            "after": {
+              "title": "Easy run",
+              "runType": "easy",
+              "distance": "6 km",
+              "pace": "5:45 min/km",
+              "description": "Reduced from the tempo. Knee pain reported the day before; intensity is the variable to cut first, not volume."
+            },
+            "reason": "A tempo on a sore knee risks the next three weeks. Easy running keeps the aerobic work without the load."
+          }
+        ],
+        "message": "I cut Tuesday's tempo to an easy 6 km. Intensity is what irritates a knee, so that comes out before distance does. If it still hurts on Thursday, the long run goes too, and that one costs you time on the projection."
+      }
+    },
+    {
+      "match": "munich",
+      "outcome": {
+        "status": "proposal",
+        "changes": [
+          {
+            "trainingEventId": "training-2026-08-06-intervals",
+            "action": "move",
+            "after": {
+              "startTime": "2026-08-07T06:30:00+02:00",
+              "endTime": "2026-08-07T07:45:00+02:00"
+            },
+            "reason": "You are in Munich Thursday. Friday 06:30 is the first slot that clears your calendar and keeps 48 hours before the long run."
+          }
+        ],
+        "message": "Intervals move to Friday 06:30. That is the only slot this week that clears your Munich trip and still leaves two days before Sunday's long run. Your projected finish does not change."
+      }
+    },
+    {
+      "match": "slept",
+      "outcome": {
+        "status": "no_change",
+        "changes": [],
+        "message": "One bad night is noise, not a signal. The plan stands. If it becomes three, tell me and I will pull the intervals back."
+      }
+    },
+    {
+      "match": "default",
+      "outcome": {
+        "status": "no_change",
+        "changes": [],
+        "message": "Nothing in that needs the plan to change. The week stands as scheduled."
+      }
+    }
+  ]
+}

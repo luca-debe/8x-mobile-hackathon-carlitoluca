@@ -2,6 +2,7 @@ import type { Digest, Insight } from '@/domain/contract'
 import { adaptCalendar } from '@/integration/calendarAdapter'
 import { buildDemoSeed } from '@/integration/demoScenario'
 import type { BackendCalendar } from '@shared/wire'
+import { createCoachClient } from '@/coach/client'
 import { createPlanStore } from '@/plan/store'
 import { createResolver } from '@/resolve/client'
 
@@ -46,5 +47,16 @@ export const usePlanStore = createPlanStore({
 })
 
 export const resolver = createResolver({
+  baseUrl: null,
+})
+
+/**
+ * The coach seam. Fixture-only for the same reason the resolver is: point it at
+ * the backend once `POST /coach` exists and nothing else changes.
+ *
+ * Both should read one base URL from the environment rather than two nulls here.
+ * Left explicit until the backend has an HTTP surface to point at.
+ */
+export const coach = createCoachClient({
   baseUrl: null,
 })
